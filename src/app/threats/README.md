@@ -20,3 +20,7 @@ La fuente de verdad: cada amenaza, su estado, evidencia e historia. Atiende las 
 - Proveedores: —
 
 Cada caso se crea con la forma descrita en [`app/README.md`](../README.md).
+
+## Datos abiertos
+
+Los campos y estados del catálogo son los del esquema público de [`condor-datos`](https://github.com/proyecto-condor/condor-datos/blob/main/schema/threat.schema.json) (`reported`, `confirmed`, `down`, `false_positive`). Las apelaciones siguen el [ADR 0005 de condor-datos](https://github.com/proyecto-condor/condor-datos/tree/main/docs/adr).
