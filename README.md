@@ -70,6 +70,8 @@ flowchart TB
 
 **Arquitectura hexagonal:** el núcleo no sabe de bases de datos, HTTP ni proveedores; todo lo externo entra y sale por puertos. Así cada pieza se prueba sola y se cambia sin romper el resto.
 
+📚 **Documentación:** [arquitectura](docs/architecture.md) · [spec del primer alcance](docs/specs/) · [decisiones (ADR)](docs/adr/) · [reglas de código](CLAUDE.md)
+
 <a id="por-que"></a>
 
 ## 🦅 Por qué existe
