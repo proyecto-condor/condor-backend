@@ -3,7 +3,7 @@
 Un folder por contexto con sus stores. Planeados:
 
 - `appeal-store.ts`
-- `brand-store.ts`
+- `brand-store.ts` (implementado: `seedUpsert`, `findBySlug`, `findByDomain`, `listAll`, `officialDomains`)
 - `candidate-store.ts`
 - `inspection-store.ts`
 - `report-store.ts`
