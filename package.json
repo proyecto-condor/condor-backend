@@ -16,12 +16,14 @@
     "brands:sync": "tsx scripts/sync-brands-from-datos.ts"
   },
   "dependencies": {
+    "nodemailer": "^10.6.5",
     "ulid": "^3.0.2",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@types/nodemailer": "^8.0.2",
     "dependency-cruiser": "^18.9.1",
     "oxlint": "^1.97.0",
     "tsx": "^4.23.15",
