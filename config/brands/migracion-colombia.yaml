@@ -1,0 +1,15 @@
+slug: migracion-colombia
+name: Migración Colombia
+sector: government
+countries:
+  - CO
+official_domains:
+  - migracioncolombia.gov.co
+official_domains_sources:
+  - https://www.migracioncolombia.gov.co/
+security_contact: null
+keywords:
+  - migracioncolombia
+  - migracion
+  - colombia
+notes: Dominios oficiales tomados de la fuente pública indicada.

@@ -1,0 +1,13 @@
+slug: nequi
+name: Nequi
+sector: wallet
+countries:
+  - CO
+official_domains:
+  - nequi.com.co
+official_domains_sources:
+  - https://www.nequi.com.co/
+security_contact: null
+keywords:
+  - nequi
+notes: Dominios oficiales tomados de la fuente pública indicada.

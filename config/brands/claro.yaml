@@ -1,0 +1,15 @@
+slug: claro
+name: Claro Colombia
+sector: telecom
+countries:
+  - CO
+official_domains:
+  - claro.com.co
+official_domains_sources:
+  - https://www.claro.com.co/personas/
+security_contact: null
+keywords:
+  - claro
+  - clarocolombia
+  - colombia
+notes: Dominios oficiales tomados de la fuente pública indicada.

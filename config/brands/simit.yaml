@@ -1,0 +1,19 @@
+slug: simit
+name: SIMIT (Federación Colombiana de Municipios)
+sector: government
+countries:
+  - CO
+official_domains:
+  - fcm.org.co
+  - simit.org.co
+official_domains_sources:
+  - https://www.fcm.org.co/simit/
+  - https://www.simit.org.co/
+security_contact: null
+keywords:
+  - simit
+  - simitfederacioncolombianademunicipios
+  - federacion
+  - colombiana
+  - municipios
+notes: Dominios oficiales tomados de la fuente pública indicada.

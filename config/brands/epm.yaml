@@ -1,0 +1,14 @@
+slug: epm
+name: EPM
+sector: utility
+countries:
+  - CO
+official_domains:
+  - epm.com.co
+  - grupo-epm.com
+official_domains_sources:
+  - https://www.epm.com.co/
+  - https://www.grupo-epm.com/
+security_contact: null
+keywords: []
+notes: Dominios oficiales tomados de la fuente pública indicada.
