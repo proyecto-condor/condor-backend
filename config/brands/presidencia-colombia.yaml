@@ -1,0 +1,15 @@
+slug: presidencia-colombia
+name: Presidencia de la República de Colombia
+sector: government
+countries:
+  - CO
+official_domains:
+  - presidencia.gov.co
+official_domains_sources:
+  - https://www.presidencia.gov.co/
+security_contact: null
+keywords:
+  - presidenciacolombia
+  - presidenciadelarepublicadecolombia
+  - presidencia
+notes: Dominios oficiales tomados de la fuente pública indicada.

@@ -1,0 +1,14 @@
+slug: movistar
+name: Movistar Colombia
+sector: telecom
+countries:
+  - CO
+official_domains:
+  - movistar.com.co
+official_domains_sources:
+  - https://www.movistar.com.co/
+security_contact: null
+keywords:
+  - movistar
+  - movistarcolombia
+notes: Dominios oficiales tomados de la fuente pública indicada.

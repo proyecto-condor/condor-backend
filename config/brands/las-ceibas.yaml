@@ -1,0 +1,14 @@
+slug: las-ceibas
+name: Las Ceibas (Empresas Públicas de Neiva)
+sector: utility
+countries:
+  - CO
+official_domains:
+  - lasceibas.gov.co
+official_domains_sources:
+  - https://lasceibas.gov.co/
+security_contact: null
+keywords:
+  - lasceibas
+  - ceibas
+notes: La fuente del caso solo dice 'Las Ceibas'; se asume Las Ceibas - Empresas Públicas de Neiva E.S.P., cuyo sitio oficial es la fuente indicada.

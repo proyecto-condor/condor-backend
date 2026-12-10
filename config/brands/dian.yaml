@@ -1,0 +1,12 @@
+slug: dian
+name: DIAN
+sector: government
+countries:
+  - CO
+official_domains:
+  - dian.gov.co
+official_domains_sources:
+  - https://www.noticiasrcn.com/economia/declaracion-renta-2026-colombia-dian-estafa-1054114
+security_contact: null
+keywords: []
+notes: La DIAN indica que sus correos oficiales salen de direcciones @dian.gov.co (via Noticias RCN).

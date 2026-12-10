@@ -1,0 +1,14 @@
+slug: cancilleria-colombia
+name: Ministerio de Relaciones Exteriores (Cancillería) de Colombia
+sector: government
+countries:
+  - CO
+official_domains:
+  - cancilleria.gov.co
+official_domains_sources:
+  - https://www.vanguardia.com/colombia/2026/06/04/cancilleria-denuncia-una-pagina-web-falsa-que-estafa-con-citas-para-el-pasaporte
+security_contact: null
+keywords:
+  - cancilleriacolombia
+  - cancilleria
+notes: Dominio indicado como portal oficial en la alerta del Ministerio (via Vanguardia).

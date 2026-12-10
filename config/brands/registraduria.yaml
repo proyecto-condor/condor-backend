@@ -1,0 +1,14 @@
+slug: registraduria
+name: Registraduría Nacional del Estado Civil
+sector: government
+countries:
+  - CO
+official_domains:
+  - registraduria.gov.co
+official_domains_sources:
+  - https://www.registraduria.gov.co/
+security_contact: null
+keywords:
+  - registraduria
+  - registradurianacionaldelestadocivil
+notes: Dominios oficiales tomados de la fuente pública indicada.

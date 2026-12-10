@@ -2,14 +2,14 @@
 
 La lista de marcas que Cóndor protege: dominios oficiales (nunca se bloquean), palabras clave, variantes sospechosas y contacto de seguridad.
 
-## Casos planeados
+## Casos
 
-| Caso | Disparador | Qué hace |
-|---|---|---|
-| `create` | staff | Registra una marca. |
-| `update` | staff | Edita una marca (todos los campos opcionales). |
-| `list` | staff | Lista marcas con filtros opcionales. |
-| `seed` | job | Carga `config/brands/*.yaml`. |
+| Caso | Disparador | Estado | Qué hace |
+|---|---|---|---|
+| `seed` | job | Implementado | Carga `config/brands/*.yaml`, normaliza los dominios y hace un upsert idempotente. |
+| `create` | staff | Planeado | Registra una marca. |
+| `update` | staff | Planeado | Edita una marca (todos los campos opcionales). |
+| `list` | staff | Planeado | Lista marcas con filtros opcionales. |
 
 ## Depende de
 
