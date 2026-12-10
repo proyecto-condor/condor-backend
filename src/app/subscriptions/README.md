@@ -10,7 +10,7 @@ Cualquier empresa o proveedor se suscribe a las alertas de una marca y las recib
 | `verify` | público | Confirma el correo o el webhook. Implementado, sin ruta HTTP. |
 | `delete` | público | Cancela la suscripción. Implementado, sin ruta HTTP. |
 | `notify` | job | Avisa a los suscriptores cuando se confirma una amenaza de su marca. |
-| `feed` | público | Feed público por marca (JSON/RSS). |
+| `feed` | público | Feed JSON por marca: dominios confirmados, sin la URL completa. Implementado, sin ruta HTTP. |
 
 ## Depende de
 
