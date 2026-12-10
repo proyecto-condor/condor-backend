@@ -1,6 +1,7 @@
 import nodemailer from 'nodemailer';
 import type { DestinationKind, Report } from '@/domain/entities/report';
 import type { Threat } from '@/domain/entities/threat';
+import { defang } from '@/domain/reporting/defang';
 import { renderReportText } from '@/domain/reporting/report-text';
 
 const KINDS: DestinationKind[] = ['brand', 'registrar', 'hosting', 'authority'];
@@ -23,7 +24,7 @@ export function createSmtpReporter(config: SmtpConfig) {
         await transport.sendMail({
           from: config.from,
           to: report.destination,
-          subject: `Reporte de ${threat.type}: ${threat.domain}`,
+          subject: `Reporte de ${threat.type}: ${defang(threat.domain)}`,
           text: renderReportText(threat),
         });
         return { ok: true };
