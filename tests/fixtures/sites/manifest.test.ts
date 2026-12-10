@@ -1,9 +1,10 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { fixtureSites, type TargetedData } from './manifest';
 
 const sitesDir = fileURLToPath(new URL('.', import.meta.url));
+const brandsDir = fileURLToPath(new URL('../../../config/brands/', import.meta.url));
 const readSite = (folder: string) => readFileSync(`${sitesDir}${folder}/index.html`, 'utf8');
 
 const fieldFor: Record<TargetedData, RegExp> = {
@@ -43,5 +44,13 @@ describe('fixture sites', () => {
     it('names a brand only when it is phishing', () => {
       expect(site.brandSlug === null).toBe(site.verdict === 'legitimate');
     });
+  });
+
+  it('impersonates only brands from the seed', () => {
+    for (const site of fixtureSites) {
+      if (site.brandSlug !== null) {
+        expect(existsSync(`${brandsDir}${site.brandSlug}.yaml`), site.brandSlug).toBe(true);
+      }
+    }
   });
 });
