@@ -28,6 +28,7 @@ export interface ReportQueuePort {
   nextQueued(limit: number): Promise<Report[]>;
   markSent(id: string, now: Date): Promise<void>;
   markFailed(id: string, error: string, now: Date): Promise<void>;
+  requeue(id: string, error: string, now: Date): Promise<void>;
   markResolvedByThreat(threatId: string, now: Date): Promise<void>;
   countSentToday(kind: DestinationKind, now: Date): Promise<number>;
 }
@@ -38,5 +39,5 @@ export interface ReporterPort {
 }
 
 export interface ReachabilityPort {
-  isDown(domain: string): Promise<boolean>;
+  isDown(url: string): Promise<boolean>;
 }

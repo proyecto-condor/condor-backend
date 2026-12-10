@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DestinationKind, Report } from '@/domain/entities/report';
 import type { Threat } from '@/domain/entities/threat';
-import { DEFAULT_DAILY_LIMITS } from '@/domain/reporting/policy';
+import { DEFAULT_DAILY_LIMITS, MAX_SEND_ATTEMPTS } from '@/domain/reporting/policy';
 import { createGoogleSafeBrowsingFake } from '@/infra/providers/google-safe-browsing/fake';
 import { createSmtpFake } from '@/infra/providers/smtp/fake';
 import { sendReports, type SendReportsDeps } from '../use-case';
@@ -49,6 +49,7 @@ function report(
 function setup(queued: Report[], sentToday: Record<string, number> = {}) {
   const sent: string[] = [];
   const failed: string[] = [];
+  const requeued: string[] = [];
   const smtp = createSmtpFake();
   const google = createGoogleSafeBrowsingFake();
 
@@ -62,6 +63,9 @@ function setup(queued: Report[], sentToday: Record<string, number> = {}) {
       markFailed: async (id) => {
         failed.push(id);
       },
+      requeue: async (id) => {
+        requeued.push(id);
+      },
       markResolvedByThreat: async () => {},
       countSentToday: async (kind) => sentToday[kind] ?? 0,
     },
@@ -72,7 +76,7 @@ function setup(queued: Report[], sentToday: Record<string, number> = {}) {
     now: () => now,
   };
 
-  return { deps, sent, failed, smtp, google };
+  return { deps, sent, failed, requeued, smtp, google };
 }
 
 describe('sendReports', () => {
@@ -84,7 +88,7 @@ describe('sendReports', () => {
 
     const result = await sendReports(deps);
 
-    expect(result).toEqual({ sent: 2, failed: 0, deferred: 0 });
+    expect(result).toEqual({ sent: 2, failed: 0, deferred: 0, retried: 0 });
     expect(sent).toEqual(['rpt_1', 'rpt_2']);
     expect(smtp.sent).toHaveLength(1);
     expect(google.reported).toHaveLength(1);
@@ -98,7 +102,7 @@ describe('sendReports', () => {
 
     const result = await sendReports(deps);
 
-    expect(result).toEqual({ sent: 0, failed: 0, deferred: 1 });
+    expect(result).toEqual({ sent: 0, failed: 0, deferred: 1, retried: 0 });
     expect(sent).toEqual([]);
     expect(google.reported).toHaveLength(0);
   });
@@ -128,8 +132,56 @@ describe('sendReports', () => {
 
     const result = await sendReports(deps);
 
-    expect(result).toEqual({ sent: 0, failed: 1, deferred: 0 });
+    expect(result).toEqual({ sent: 0, failed: 1, deferred: 0, retried: 0 });
     expect(sent).toEqual([]);
+    expect(failed).toEqual(['rpt_1']);
+  });
+
+  it('sends up to the daily limit, counting what was already sent once', async () => {
+    const { deps, sent } = setup(
+      [
+        report('rpt_1', 'google-safe-browsing'),
+        report('rpt_2', 'google-safe-browsing'),
+        report('rpt_3', 'google-safe-browsing'),
+        report('rpt_4', 'google-safe-browsing'),
+      ],
+      { 'google-safe-browsing': 1 },
+    );
+    deps.limits = { ...DEFAULT_DAILY_LIMITS, 'google-safe-browsing': 3 };
+    let alreadySent = 1;
+    deps.reports.countSentToday = async () => alreadySent;
+    deps.reports.markSent = async (id) => {
+      sent.push(id);
+      alreadySent += 1;
+    };
+
+    const result = await sendReports(deps);
+
+    expect(result).toEqual({ sent: 2, failed: 0, deferred: 2, retried: 0 });
+    expect(sent).toEqual(['rpt_1', 'rpt_2']);
+  });
+
+  it('requeues a report whose provider failed so a later run retries it', async () => {
+    const { deps, requeued, failed } = setup([report('rpt_1', 'brand')]);
+    deps.reporters = [createSmtpFake({ fail: true })];
+
+    const result = await sendReports(deps);
+
+    expect(result).toEqual({ sent: 0, failed: 0, deferred: 0, retried: 1 });
+    expect(requeued).toEqual(['rpt_1']);
+    expect(failed).toEqual([]);
+  });
+
+  it('gives up after the last allowed attempt', async () => {
+    const { deps, requeued, failed } = setup([
+      report('rpt_1', 'brand', { attempts: MAX_SEND_ATTEMPTS - 1 }),
+    ]);
+    deps.reporters = [createSmtpFake({ fail: true })];
+
+    const result = await sendReports(deps);
+
+    expect(result).toEqual({ sent: 0, failed: 1, deferred: 0, retried: 0 });
+    expect(requeued).toEqual([]);
     expect(failed).toEqual(['rpt_1']);
   });
 });

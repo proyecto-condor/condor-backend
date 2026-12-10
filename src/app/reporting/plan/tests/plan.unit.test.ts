@@ -49,6 +49,7 @@ function setup(threats: Threat[]) {
       nextQueued: async () => [],
       markSent: async () => {},
       markFailed: async () => {},
+      requeue: async () => {},
       markResolvedByThreat: async () => {},
       countSentToday: async () => 0,
     },

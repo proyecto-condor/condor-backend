@@ -38,6 +38,7 @@ export interface ReportStore {
   nextQueued(limit: number): Promise<Report[]>;
   markSent(id: string, now: Date): Promise<void>;
   markFailed(id: string, error: string, now: Date): Promise<void>;
+  requeue(id: string, error: string, now: Date): Promise<void>;
   markResolvedByThreat(threatId: string, now: Date): Promise<void>;
   countSentToday(kind: DestinationKind, now: Date): Promise<number>;
 }
@@ -89,6 +90,18 @@ export function createReportStore(db: Queryable): ReportStore {
       await db.query(
         `UPDATE reports
          SET status = 'failed',
+             attempts = attempts + 1,
+             last_error = $1,
+             updated_at = $2
+         WHERE id = $3`,
+        [error, now, id],
+      );
+    },
+
+    async requeue(id, error, now) {
+      await db.query(
+        `UPDATE reports
+         SET status = 'queued',
              attempts = attempts + 1,
              last_error = $1,
              updated_at = $2

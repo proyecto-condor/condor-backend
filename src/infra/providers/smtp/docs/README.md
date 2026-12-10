@@ -15,5 +15,6 @@ Envía correos de denuncia a marcas, registradores, hosting y autoridades.
 
 - **Todo texto humano va desactivado**: `renderReportText` usa `defang` para el indicador y el dominio. El correo nunca contiene una URL clicable al sitio malicioso.
 - Si el destino no trae correo, el envío falla sin reintento infinito.
-- Un error del servidor SMTP deja el reporte en `failed` con `last_error`; el límite diario evita reintentos masivos.
+- Un error del servidor SMTP devuelve el reporte a la cola con `last_error`; tras `MAX_SEND_ATTEMPTS` intentos queda en `failed`.
+- El asunto y el cuerpo llevan el dominio desactivado (`defang`), para que nadie lo abra sin querer.
 - Las pruebas usan `fake.ts`, nunca un servidor real.
