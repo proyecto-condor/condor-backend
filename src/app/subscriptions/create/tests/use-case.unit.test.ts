@@ -12,6 +12,7 @@ function subscription(overrides: Partial<Subscription> = {}): Subscription {
     brandId: 'brd_1',
     channel: 'email',
     target: 'soc@example.com',
+    pendingKey: 'soc@example.com',
     verifyTokenHash: 'old-hash',
     unsubscribeToken: 'old-unsubscribe',
     signingSecret: 'old-secret',
@@ -26,6 +27,7 @@ function subscription(overrides: Partial<Subscription> = {}): Subscription {
 
 function setup(options: { existing?: Subscription; pending?: number; inserted?: boolean } = {}) {
   const inserted: Subscription[] = [];
+  const counted: string[] = [];
   const renewed: [string, string][] = [];
   const emails: VerificationMessage[] = [];
   const webhooks: VerificationMessage[] = [];
@@ -36,7 +38,10 @@ function setup(options: { existing?: Subscription; pending?: number; inserted?: 
     },
     subscriptions: {
       findActive: async () => options.existing ?? null,
-      countPending: async () => options.pending ?? 0,
+      countPending: async (key) => {
+        counted.push(key);
+        return options.pending ?? 0;
+      },
       insert: async (item) => {
         inserted.push(item);
         return options.inserted ?? true;
@@ -61,7 +66,7 @@ function setup(options: { existing?: Subscription; pending?: number; inserted?: 
     newToken: () => `token-${(tokens += 1)}`,
     now: () => now,
   };
-  return { deps, inserted, renewed, emails, webhooks };
+  return { deps, inserted, counted, renewed, emails, webhooks };
 }
 
 const email = { brandSlug: 'nequi', channel: 'email', target: ' SOC@Example.com ' } as const;
@@ -86,6 +91,12 @@ describe('createSubscription', () => {
     ]);
     expect(emails[0]?.verifyToken).toBe('token-1');
     expect(webhooks).toEqual([]);
+  });
+
+  it('limits pending requests per receiver, not per exact URL', async () => {
+    const { deps, counted } = setup();
+    await createSubscription({ ...webhook, target: 'https://hooks.example.com/c?a=2' }, deps);
+    expect(counted).toEqual(['hooks.example.com']);
   });
 
   it('reports a failed delivery to the caller', async () => {

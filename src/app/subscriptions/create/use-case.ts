@@ -5,6 +5,7 @@ import {
   MAX_PENDING_PER_TARGET,
   PENDING_WINDOW_MS,
 } from '@/domain/subscriptions/verification';
+import { pendingKey } from '@/domain/subscriptions/pending-key';
 import { parseWebhookUrl } from '@/domain/subscriptions/webhook-url';
 import { hashToken } from '@/lib/hash-token';
 import type { BrandLookup, SubscriptionRequests, VerificationSender } from './ports';
@@ -42,7 +43,8 @@ export async function createSubscription(
   if (existing !== null && !canResendVerification(existing, now)) return nothingSent;
 
   const since = new Date(now.getTime() - PENDING_WINDOW_MS);
-  if ((await deps.subscriptions.countPending(target, since)) >= MAX_PENDING_PER_TARGET) {
+  const key = pendingKey(input.channel, target);
+  if ((await deps.subscriptions.countPending(key, since)) >= MAX_PENDING_PER_TARGET) {
     return nothingSent;
   }
 
@@ -52,6 +54,7 @@ export async function createSubscription(
     brandId: brand.id,
     channel: input.channel,
     target,
+    pendingKey: key,
     verifyTokenHash: hashToken(verifyToken),
     unsubscribeToken: deps.newToken(),
     signingSecret: deps.newToken(),

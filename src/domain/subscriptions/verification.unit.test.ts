@@ -9,6 +9,7 @@ const pending: Subscription = {
   brandId: 'brd_1',
   channel: 'email',
   target: 'soc@example.com',
+  pendingKey: 'soc@example.com',
   verifyTokenHash: 'hash',
   unsubscribeToken: 'token',
   signingSecret: 'secret',

@@ -1,7 +1,7 @@
 import type { Subscription, SubscriptionChannel } from '@/domain/entities/subscription';
 import type { Queryable } from '../types';
 
-const COLUMNS = `id, brand_id AS "brandId", channel, target,
+const COLUMNS = `id, brand_id AS "brandId", channel, target, pending_key AS "pendingKey",
   verify_token_hash AS "verifyTokenHash", unsubscribe_token AS "unsubscribeToken",
   signing_secret AS "signingSecret", verification_sent_at AS "verificationSentAt",
   verified_at AS "verifiedAt", created_at AS "createdAt", updated_at AS "updatedAt",
@@ -30,11 +30,11 @@ export function createSubscriptionStore(db: Queryable) {
       return rows[0] ?? null;
     },
 
-    async countPending(target: string, since: Date): Promise<number> {
+    async countPending(pendingKey: string, since: Date): Promise<number> {
       const { rows } = await db.query<{ total: number }>(
         `SELECT count(*)::int AS total FROM subscriptions
-         WHERE target = $1 AND verified_at IS NULL AND verification_sent_at >= $2`,
-        [target, since]
+         WHERE pending_key = $1 AND verified_at IS NULL AND verification_sent_at >= $2`,
+        [pendingKey, since]
       );
       return rows[0]?.total ?? 0;
     },
@@ -42,9 +42,9 @@ export function createSubscriptionStore(db: Queryable) {
     async insert(subscription: Subscription): Promise<boolean> {
       const { rows } = await db.query<{ id: string }>(
         `INSERT INTO subscriptions
-           (id, brand_id, channel, target, verify_token_hash, unsubscribe_token, signing_secret,
-            verification_sent_at, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+           (id, brand_id, channel, target, pending_key, verify_token_hash, unsubscribe_token,
+            signing_secret, verification_sent_at, created_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
          ON CONFLICT (brand_id, channel, target) WHERE deleted_at IS NULL DO NOTHING
          RETURNING id`,
         [
@@ -52,6 +52,7 @@ export function createSubscriptionStore(db: Queryable) {
           subscription.brandId,
           subscription.channel,
           subscription.target,
+          subscription.pendingKey,
           subscription.verifyTokenHash,
           subscription.unsubscribeToken,
           subscription.signingSecret,

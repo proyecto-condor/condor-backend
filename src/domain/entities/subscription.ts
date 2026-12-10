@@ -7,6 +7,7 @@ export interface Subscription {
   brandId: string;
   channel: SubscriptionChannel;
   target: string;
+  pendingKey: string;
   verifyTokenHash: string;
   unsubscribeToken: string;
   signingSecret: string;

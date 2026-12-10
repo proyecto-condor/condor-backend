@@ -11,7 +11,7 @@ export interface SubscriptionRequests {
     channel: SubscriptionChannel,
     target: string
   ): Promise<Subscription | null>;
-  countPending(target: string, since: Date): Promise<number>;
+  countPending(pendingKey: string, since: Date): Promise<number>;
   insert(subscription: Subscription): Promise<boolean>;
   renewVerification(id: string, verifyTokenHash: string, now: Date): Promise<void>;
 }
