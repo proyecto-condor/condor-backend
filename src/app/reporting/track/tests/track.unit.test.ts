@@ -28,17 +28,21 @@ describe('trackThreats', () => {
 
     const deps: TrackThreatsDeps = {
       threats: {
-        listActive: async () => [threat, { ...threat, id: 'thr_2', domain: 'alive.example' }],
+        listActive: async () => [
+          threat,
+          { ...threat, id: 'thr_2', indicator: 'https://pago-emcali.com.co/alive' },
+        ],
         markDown: async (id) => {
           markedDown.push(id);
         },
       },
-      reachability: { isDown: async (domain) => domain === 'pago-emcali.com.co' },
+      reachability: { isDown: async (url) => url === threat.indicator },
       reports: {
         enqueue: async () => 0,
         nextQueued: async () => [],
         markSent: async () => {},
         markFailed: async () => {},
+        requeue: async () => {},
         markResolvedByThreat: async (threatId) => {
           resolved.push(threatId);
         },

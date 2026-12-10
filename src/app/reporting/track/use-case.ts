@@ -18,7 +18,7 @@ export async function trackThreats(deps: TrackThreatsDeps): Promise<TrackThreats
   const now = deps.now();
 
   for (const threat of active) {
-    if (await deps.reachability.isDown(threat.domain)) {
+    if (await deps.reachability.isDown(threat.indicator)) {
       await deps.threats.markDown(threat.id, now);
       await deps.reports.markResolvedByThreat(threat.id, now);
       down += 1;

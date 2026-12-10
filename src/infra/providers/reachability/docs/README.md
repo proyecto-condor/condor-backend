@@ -1,8 +1,8 @@
 # `providers/reachability`
 
-Comprueba si un dominio dejó de responder, para el caso `reporting/track`.
+Comprueba si el sitio denunciado (la URL exacta, no solo la raíz del dominio) dejó de responder, para el caso `reporting/track`.
 
-- `index.ts`: hace `GET https://<dominio>` con timeout. Cuenta como caído si la petición falla o responde `404`/`410`.
+- `index.ts`: hace `GET <url denunciada>` con timeout y sin seguir redirecciones (una redirección cuenta como vivo). Solo cuenta como caído si los 3 intentos fallan o responden `404`/`410`; un timeout aislado no basta.
 - `fake.ts`: conjunto de dominios caídos configurable para pruebas.
 
 ## Reglas
