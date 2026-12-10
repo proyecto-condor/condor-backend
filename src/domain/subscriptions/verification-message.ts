@@ -3,5 +3,4 @@ export interface VerificationMessage {
   brandName: string;
   verifyToken: string;
   unsubscribeToken: string;
-  signingSecret: string;
 }

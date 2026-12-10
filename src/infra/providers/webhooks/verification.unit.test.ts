@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { signWebhook } from '@/lib/webhook-signature';
 import { createWebhookSenderFake } from './fake';
 import { createWebhookVerificationSender } from './verification';
 
@@ -8,20 +7,19 @@ const message = {
   brandName: 'Nequi',
   verifyToken: 'verify',
   unsubscribeToken: 'unsubscribe',
-  signingSecret: 'secret',
 };
 
 describe('webhook verification sender', () => {
-  it('posts the tokens signed over the exact body sent', async () => {
+  it('posts only the verify token, never a secret', async () => {
     const sender = createWebhookSenderFake();
-    const now = () => new Date('2026-12-10T12:00:00.000Z');
 
-    await createWebhookVerificationSender({ sender, now }).send(message);
+    await createWebhookVerificationSender({ sender }).send(message);
 
     const [delivery] = sender.sent;
-    expect(JSON.parse(delivery?.rawBody ?? '{}')).toMatchObject({ verifyToken: 'verify' });
-    expect(delivery?.headers['x-condor-signature']).toBe(
-      signWebhook('secret', now().getTime() / 1000, delivery?.rawBody ?? '')
-    );
+    expect(JSON.parse(delivery?.rawBody ?? '{}')).toEqual({
+      type: 'subscription.verify',
+      brand: 'Nequi',
+      verifyToken: 'verify',
+    });
   });
 });

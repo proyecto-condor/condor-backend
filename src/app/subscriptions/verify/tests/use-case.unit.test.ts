@@ -36,8 +36,15 @@ function setup(overrides: Partial<Subscription> = {}) {
 describe('verifySubscription', () => {
   it('verifies a pending subscription', async () => {
     const { deps, verified } = setup();
-    await verifySubscription({ token: 'token' }, deps);
+    await expect(verifySubscription({ token: 'token' }, deps)).resolves.toEqual({ webhook: null });
     expect(verified).toEqual(['sub_1']);
+  });
+
+  it('hands the webhook its signing secret only in the verify answer', async () => {
+    const { deps } = setup({ channel: 'webhook', target: 'https://hooks.example.com/c' });
+    await expect(verifySubscription({ token: 'token' }, deps)).resolves.toEqual({
+      webhook: { signingSecret: 'secret', unsubscribeToken: 'unsubscribe' },
+    });
   });
 
   it('is idempotent', async () => {

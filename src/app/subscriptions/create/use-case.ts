@@ -72,7 +72,6 @@ export async function createSubscription(
     brandName: brand.name,
     verifyToken,
     unsubscribeToken: subscription.unsubscribeToken,
-    signingSecret: subscription.signingSecret,
   });
   return { deliveryError: error };
 }

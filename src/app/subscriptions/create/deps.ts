@@ -31,7 +31,6 @@ export function createSubscriptionCreateDeps(
           }),
       webhook: createWebhookVerificationSender({
         sender: fake ? createWebhookSenderFake() : createWebhookSender(),
-        now,
       }),
     },
     newId: () => `sub_${ulid()}`,

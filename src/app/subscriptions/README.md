@@ -26,3 +26,4 @@ Cada caso se crea con la forma descrita en [`app/README.md`](../README.md).
 - El token de confirmación se guarda como huella, vence en 48 h y se reenvía como mucho cada 10 min.
 - Máximo 5 confirmaciones pendientes por destino en 24 h.
 - Un webhook solo puede apuntar a un host público.
+- El secreto de firma y el token de cancelación de un webhook solo se entregan en la respuesta de `verify`, nunca en el `POST` de verificación, que cualquiera podría imitar.
