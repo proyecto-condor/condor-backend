@@ -11,5 +11,5 @@ Un folder por contexto con sus stores. Planeados:
 - `review-store.ts`
 - `signal-store.ts`
 - `snapshot-store.ts`
-- `subscription-store.ts`
+- `subscription-store.ts` (implementado: alta, verificación y baja)
 - `threat-store.ts`
