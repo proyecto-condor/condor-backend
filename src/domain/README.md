@@ -14,6 +14,7 @@ Un archivo entra aquí solo si **responde una pregunta del negocio**, lo usa **m
 | [`threats/`](threats/) | Reglas de catálogo de amenazas. |
 | [`distribution/`](distribution/) | Reglas de listas para las apps. |
 | [`reporting/`](reporting/) | Reglas de denuncias. |
+| [`subscriptions/`](subscriptions/) | Reglas de suscripciones. |
 | [`open-data/`](open-data/) | Reglas de datos abiertos. |
 
 Prohibido importar de `app/`, `infra/`, `config/`, HTTP o la base de datos. El tiempo llega por parámetro (`now`), nunca `new Date()`.
