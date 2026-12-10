@@ -12,7 +12,7 @@ Los archivos se generan desde `condor-datos` para no duplicar la fuente de verda
 pnpm brands:sync
 ```
 
-El script lee `../condor-datos/brands/*.yaml`, añade las palabras clave derivadas del nombre y el `slug`, valida cada marca y escribe `config/brands/<slug>.yaml` de forma determinista. Después se corren `pnpm lint && pnpm typecheck && pnpm test`.
+El script lee `../condor-datos/brands/*.yaml`, añade las palabras clave derivadas del nombre y el `slug` (sin palabras genéricas como «banco» o «colombia», que atribuirían dominios ajenos a una marca), valida cada marca y escribe `config/brands/<slug>.yaml` de forma determinista. Después se corren `pnpm lint && pnpm typecheck && pnpm test`.
 
 Cada marca con `official_domains` debe declarar al menos una fuente pública en `official_domains_sources`. Si todavía no hay una fuente, `official_domains` queda vacío: nunca se inventa un dominio.
 

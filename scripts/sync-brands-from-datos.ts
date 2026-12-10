@@ -8,8 +8,23 @@ function deaccent(value: string): string {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
-function deriveKeywords(name: string, slug: string): string[] {
+// Words shared by many legitimate sites; as keywords they would attribute unrelated domains.
+const GENERIC_TOKENS = new Set([
+  'agencia', 'ahorro', 'alimentos', 'antes', 'banco', 'bogota', 'bonos', 'canal', 'cartagena',
+  'cedulacion', 'ciudadana', 'civil', 'colombia', 'colombiana', 'comercio', 'control',
+  'cooperativa', 'corporacion', 'credito', 'direccion', 'distrital', 'economica', 'ecuador',
+  'empresas', 'estado', 'exteriores', 'federacion', 'general', 'hacienda', 'identificacion',
+  'inclusion', 'industria', 'inmediatos', 'internacional', 'internas', 'medio', 'mexico',
+  'migracion', 'ministerio', 'movilidad', 'municipios', 'mundial', 'nacional', 'neiva',
+  'noticias', 'occidente', 'pagos', 'placa', 'popular', 'programa', 'publicas', 'registro',
+  'regulacion', 'relaciones', 'renta', 'rentas', 'republica', 'revista', 'secretaria',
+  'seguros', 'servicio', 'sistema', 'social', 'solidario', 'suplantado', 'telecomunicaciones',
+  'tiempo', 'trabajo', 'transito', 'turismo', 'universal',
+]);
+
+function deriveKeywords(rawName: string, slug: string): string[] {
   const keywords = new Set<string>();
+  const name = rawName.replace(/\([^)]*\)/g, ' ');
 
   const compactSlug = deaccent(slug.toLowerCase()).replace(/[^a-z0-9]/g, '');
   if (compactSlug.length >= 5) keywords.add(compactSlug);
@@ -18,7 +33,7 @@ function deriveKeywords(name: string, slug: string): string[] {
   if (compactName.length >= 5 && compactName.length <= 40) keywords.add(compactName);
 
   for (const token of deaccent(`${name} ${slug}`.toLowerCase()).split(/[^a-z0-9]+/)) {
-    if (token.length >= 5) keywords.add(token);
+    if (token.length >= 5 && !GENERIC_TOKENS.has(token)) keywords.add(token);
   }
 
   return [...keywords];

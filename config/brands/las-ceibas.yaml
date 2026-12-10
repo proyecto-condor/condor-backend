@@ -1,5 +1,5 @@
 slug: las-ceibas
-name: Las Ceibas
+name: Las Ceibas (Empresas Públicas de Neiva)
 sector: utility
 countries:
   - CO
@@ -11,4 +11,4 @@ security_contact: null
 keywords:
   - lasceibas
   - ceibas
-notes: La fuente solo dice 'Las Ceibas'; se necesita confirmar la empresa exacta.
+notes: La fuente del caso solo dice 'Las Ceibas'; se asume Las Ceibas - Empresas Públicas de Neiva E.S.P., cuyo sitio oficial es la fuente indicada.

@@ -51,4 +51,20 @@ describe('brand seed config', () => {
       expect(matchBrand(entry.domain, brands)).toBeNull();
     }
   });
+
+  it('does not attribute domains that only share a generic word with a brand', async () => {
+    const source = createBrandConfigSource(configDir);
+    const brands: BrandForMatch[] = (await source.readAll())
+      .map((raw) => brandSeedSchema.parse(raw))
+      .map((config) => ({
+        slug: config.slug,
+        name: config.name,
+        keywords: config.keywords,
+        officialDomains: config.official_domains,
+      }));
+
+    for (const domain of ['visitcolombia.com', 'bancoabc.com', 'buentiempo.co', 'pagosya.com']) {
+      expect(matchBrand(domain, brands), domain).toBeNull();
+    }
+  });
 });
