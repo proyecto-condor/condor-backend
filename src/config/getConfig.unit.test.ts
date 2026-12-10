@@ -28,6 +28,12 @@ describe('getConfig', () => {
     expect(config.authorityContacts.CO).toBe('denuncias@colcert.example');
   });
 
+  it('fails fast when real providers lack their settings', () => {
+    expect(() => getConfig({ PROVIDERS_MODE: 'real', SMTP_URL: 'smtp://localhost:1025' })).toThrow(
+      /required with real providers/,
+    );
+  });
+
   it('rejects an invalid provider mode', () => {
     expect(() => getConfig({ PROVIDERS_MODE: 'sometimes' })).toThrow(/invalid configuration/);
   });
