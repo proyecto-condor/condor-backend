@@ -5,8 +5,9 @@ Un folder por contexto con sus stores. Planeados:
 - `appeal-store.ts`
 - `brand-store.ts` (implementado: `seedUpsert`, `findBySlug`, `findByDomain`, `listAll`, `officialDomains`)
 - `candidate-store.ts`
+- `confirmed-threats-store.ts` (implementado: lectura de amenazas confirmadas y `markDown`; asume la tabla `threats` del contexto `threats`)
 - `inspection-store.ts`
-- `report-store.ts`
+- `report-store.ts` (implementado: cola, envío, fallo, resolución y conteo diario)
 - `review-store.ts`
 - `signal-store.ts`
 - `snapshot-store.ts`

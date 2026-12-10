@@ -2,13 +2,13 @@
 
 Reporta cada amenaza confirmada a quien puede tumbarla (marca, Google, Cloudflare, registrador, hosting, autoridades) y hace seguimiento hasta que cae.
 
-## Casos planeados
+## Casos
 
-| Caso | Disparador | Qué hace |
-|---|---|---|
-| `plan` | job | Decide a quién reportar según la amenaza (RDAP, IP, marca). |
-| `send` | job | Envía un reporte por su canal. |
-| `track` | job | Re-verifica el sitio y marca `down` cuando cae. |
+| Caso | Disparador | Estado | Qué hace |
+|---|---|---|---|
+| `plan` | job | Implementado | Lee amenazas confirmadas por humano, consulta RDAP y encola destinos. Idempotente por amenaza y destino. |
+| `send` | job | Implementado | Toma reportes en cola, respeta el límite diario por destino y envía por el proveedor. Si el proveedor falla, el reporte vuelve a la cola hasta `MAX_SEND_ATTEMPTS` intentos; después queda en `failed`. |
+| `track` | job | Implementado | Re-verifica la URL denunciada (3 intentos), marca `down` y resuelve sus reportes. |
 
 ## Depende de
 
