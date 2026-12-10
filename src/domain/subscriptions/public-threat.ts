@@ -5,8 +5,10 @@ export type PublicThreat = Pick<
   'domain' | 'type' | 'status' | 'firstSeen' | 'confirmedAt' | 'downAt'
 >;
 
+export const PUBLISHABLE_STATUSES: readonly Threat['status'][] = ['confirmed', 'down'];
+
 export function isPublishable(threat: Threat): boolean {
-  return threat.confirmedByHuman && (threat.status === 'confirmed' || threat.status === 'down');
+  return threat.confirmedByHuman && PUBLISHABLE_STATUSES.includes(threat.status);
 }
 
 // The full URL stays private: its path or query can carry a victim's data.
