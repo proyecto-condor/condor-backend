@@ -15,6 +15,7 @@ interface BrandRow {
   name: string;
   sector: string;
   countries: string[];
+  keywords: string[];
   security_contact: SecurityContact | null;
   notes: string | null;
   created_at: Date;
@@ -45,6 +46,7 @@ function toBrand(row: BrandRow): Brand {
     name: row.name,
     sector: row.sector as BrandSector,
     countries: row.countries as Country[],
+    keywords: row.keywords,
     securityContact: row.security_contact,
     notes: row.notes,
     createdAt: row.created_at,
@@ -70,12 +72,14 @@ export function createBrandStore(db: Queryable): BrandStore {
       for (const brand of brands) {
         const { rows } = await db.query<{ id: string }>(
           `INSERT INTO brands
-             (id, slug, name, sector, countries, security_contact, notes, created_at, updated_at)
-           VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $8)
+             (id, slug, name, sector, countries, keywords, security_contact, notes,
+              created_at, updated_at)
+           VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9, $9)
            ON CONFLICT (slug) DO UPDATE SET
              name = EXCLUDED.name,
              sector = EXCLUDED.sector,
              countries = EXCLUDED.countries,
+             keywords = EXCLUDED.keywords,
              security_contact = EXCLUDED.security_contact,
              notes = EXCLUDED.notes,
              updated_at = EXCLUDED.updated_at
@@ -86,6 +90,7 @@ export function createBrandStore(db: Queryable): BrandStore {
             brand.name,
             brand.sector,
             brand.countries,
+            brand.keywords,
             brand.securityContact === null ? null : JSON.stringify(brand.securityContact),
             brand.notes,
             now,
@@ -118,7 +123,7 @@ export function createBrandStore(db: Queryable): BrandStore {
 
     async findBySlug(slug) {
       const { rows } = await db.query<BrandRow>(
-        `SELECT id, slug, name, sector, countries, security_contact, notes,
+        `SELECT id, slug, name, sector, countries, keywords, security_contact, notes,
                 created_at, updated_at, deleted_at
          FROM brands
          WHERE slug = $1 AND deleted_at IS NULL`,
@@ -130,7 +135,7 @@ export function createBrandStore(db: Queryable): BrandStore {
 
     async findByDomain(domain) {
       const { rows } = await db.query<JoinedRow>(
-        `SELECT b.id, b.slug, b.name, b.sector, b.countries, b.security_contact,
+        `SELECT b.id, b.slug, b.name, b.sector, b.countries, b.keywords, b.security_contact,
                 b.notes, b.created_at, b.updated_at, b.deleted_at,
                 bd.id AS brand_domain_id, bd.domain, bd.source_url,
                 bd.created_at AS bd_created_at, bd.updated_at AS bd_updated_at
@@ -146,7 +151,7 @@ export function createBrandStore(db: Queryable): BrandStore {
 
     async listAll() {
       const { rows } = await db.query<BrandRow>(
-        `SELECT id, slug, name, sector, countries, security_contact, notes,
+        `SELECT id, slug, name, sector, countries, keywords, security_contact, notes,
                 created_at, updated_at, deleted_at
          FROM brands
          WHERE deleted_at IS NULL

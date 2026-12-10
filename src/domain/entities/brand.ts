@@ -31,6 +31,7 @@ export interface Brand {
   name: string;
   sector: BrandSector;
   countries: Country[];
+  keywords: string[];
   securityContact: SecurityContact | null;
   notes: string | null;
   createdAt: Date;

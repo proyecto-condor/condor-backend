@@ -10,6 +10,7 @@ export interface BrandSeedInput {
   name: string;
   sector: BrandSector;
   countries: Country[];
+  keywords: string[];
   securityContact: SecurityContact | null;
   notes: string | null;
   domains: OfficialDomainInput[];

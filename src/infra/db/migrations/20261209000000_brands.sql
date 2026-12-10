@@ -6,6 +6,7 @@ CREATE TABLE brands (
   name text NOT NULL,
   sector text NOT NULL,
   countries text[] NOT NULL DEFAULT '{}',
+  keywords text[] NOT NULL DEFAULT '{}',
   security_contact jsonb,
   notes text,
   created_at timestamptz NOT NULL,

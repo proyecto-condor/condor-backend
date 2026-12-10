@@ -71,6 +71,7 @@ export async function seedBrands(deps: SeedBrandsDeps): Promise<SeedBrandsResult
       name: brand.name,
       sector: brand.sector,
       countries: brand.countries,
+      keywords: brand.keywords,
       securityContact: brand.security_contact,
       notes: brand.notes,
       domains,
