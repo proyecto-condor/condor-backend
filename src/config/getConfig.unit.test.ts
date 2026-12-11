@@ -20,12 +20,14 @@ describe('getConfig', () => {
       CLOUDFLARE_ABUSE_URL: 'https://cloudflare.example/report',
       CLOUDFLARE_TOKEN: 'token',
       RDAP_BASE_URL: 'https://rdap.example/domain',
+      SUBSCRIPTION_WEB_URL: 'https://condor.example/suscripciones',
       CO_AUTHORITY_CONTACT: 'denuncias@colcert.example',
     });
 
     expect(config.providersMode).toBe('real');
     expect(config.smtpFrom).toBe('condor@example.org');
     expect(config.authorityContacts.CO).toBe('denuncias@colcert.example');
+    expect(config.subscriptionWebUrl).toBe('https://condor.example/suscripciones');
   });
 
   it('fails fast when real providers lack their settings', () => {
