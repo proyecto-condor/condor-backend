@@ -7,6 +7,7 @@ const REAL_PROVIDER_KEYS = [
   'googleSafeBrowsingKey',
   'cloudflareAbuseUrl',
   'cloudflareToken',
+  'subscriptionWebUrl',
 ] as const;
 
 const configSchema = z
@@ -19,6 +20,7 @@ const configSchema = z
     cloudflareAbuseUrl: z.string().default(''),
     cloudflareToken: z.string().default(''),
     rdapBaseUrl: z.string().default('https://rdap.org/domain'),
+    subscriptionWebUrl: z.string().default(''),
     authorityContacts: z
       .object({
         CO: z.string().optional(),
@@ -47,6 +49,7 @@ export function getConfig(env: NodeJS.ProcessEnv = process.env): Config {
     cloudflareAbuseUrl: env.CLOUDFLARE_ABUSE_URL,
     cloudflareToken: env.CLOUDFLARE_TOKEN,
     rdapBaseUrl: env.RDAP_BASE_URL,
+    subscriptionWebUrl: env.SUBSCRIPTION_WEB_URL,
     authorityContacts: {
       CO: env.CO_AUTHORITY_CONTACT,
       EC: env.EC_AUTHORITY_CONTACT,

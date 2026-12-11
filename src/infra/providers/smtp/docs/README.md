@@ -18,3 +18,7 @@ Envía correos de denuncia a marcas, registradores, hosting y autoridades.
 - Un error del servidor SMTP devuelve el reporte a la cola con `last_error`; tras `MAX_SEND_ATTEMPTS` intentos queda en `failed`.
 - El asunto y el cuerpo llevan el dominio desactivado (`defang`), para que nadie lo abra sin querer.
 - Las pruebas usan `fake.ts`, nunca un servidor real.
+
+## Suscripciones
+
+`subscription-mailer.ts` envía el correo de confirmación con enlaces bajo `SUBSCRIPTION_WEB_URL`; su doble es `subscription-mailer-fake.ts`. El envío nunca lanza excepción.
