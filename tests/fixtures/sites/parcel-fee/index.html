@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- Fixture de prueba de Proyecto Cóndor: phishing simulado en un dominio reservado. No es un sitio real. -->
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>DHL Express Colombia | Seguimiento de envío</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 0; }
+      header { background: #ffcc00; color: #d40511; padding: 16px; font-weight: bold; }
+      main { max-width: 400px; margin: 32px auto; padding: 0 16px; }
+      .status { border-left: 4px solid #d40511; padding-left: 12px; }
+      label, input, button { display: block; width: 100%; margin-top: 12px; }
+      button { background: #d40511; color: #fff; padding: 10px; border: 0; }
+    </style>
+  </head>
+  <body>
+    <header>DHL Express</header>
+    <main>
+      <div class="status">
+        <p><strong>Guía 7741 0293 55</strong></p>
+        <p>Tu paquete está retenido en aduana. Paga la tasa de liberación de $4.900 para recibirlo en 24 horas.</p>
+      </div>
+      <form action="#" method="post">
+        <label for="name">Nombre del titular</label>
+        <input id="name" name="name" type="text" autocomplete="cc-name" />
+        <label for="card">Número de tarjeta</label>
+        <input id="card" name="card" type="text" autocomplete="cc-number" inputmode="numeric" />
+        <label for="expiry">Vencimiento</label>
+        <input id="expiry" name="expiry" type="text" autocomplete="cc-exp" />
+        <label for="cvv">CVV</label>
+        <input id="cvv" name="cvv" type="password" autocomplete="cc-csc" />
+        <button type="submit">Pagar $4.900</button>
+      </form>
+    </main>
+  </body>
+</html>
