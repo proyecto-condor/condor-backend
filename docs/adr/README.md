@@ -10,3 +10,5 @@ Cada decisión importante queda escrita: contexto, decisión, alternativas y con
 | [0004](0004-listas-firmadas-ed25519.md) | Listas firmadas con Ed25519 y hashes de 8 bytes | Propuesta |
 | [0005](0005-revision-humana-en-el-primer-alcance.md) | Revisión humana obligatoria en el primer alcance | Propuesta |
 | [0006](0006-eventos-con-outbox.md) | Comunicación entre contextos con eventos y outbox | Aceptada |
+| [0007](0007-english-for-code-and-docs.md) | English for code and docs, Spanish only for what people read | Accepted |
+| [0008](0008-condor-wide-working-rules.md) | Cóndor-wide working rules | Accepted |

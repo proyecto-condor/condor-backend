@@ -16,9 +16,11 @@ Proyecto Cóndor ("un mundo sin fraude") blocks phishing sites and malware downl
 
 ## Language
 
-- Code, identifiers, file names, comments, commit messages, branch names and PR titles: **English**.
-- Docs (`README`, `docs/`), issues, PR descriptions and user-facing text: **neutral Spanish**.
-- When you touch a file with Spanish identifiers, translate them.
+See [ADR 0007](docs/adr/0007-english-for-code-and-docs.md).
+
+- **English**: code, identifiers, file names, comments, commits, branches, PR titles and descriptions, and every doc (`README`, `docs/`, ADRs, folder READMEs, this file).
+- **Neutral Spanish only for what end users read**: emails, alerts and anything rendered for people stays in neutral Spanish, kept in one place per channel; API error codes and logs are English.
+- An existing Spanish doc or identifier is translated, whole, in the change that touches it.
 
 ## Design rules
 
@@ -105,3 +107,14 @@ Import rules (enforced by dependency-cruiser):
 ## Commands (planned)
 
 `pnpm dev` · `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm test:e2e` · `pnpm db:migrate`. Done = `pnpm lint && pnpm typecheck && pnpm test`.
+
+## Cóndor-wide rules
+
+From [ADR 0008](docs/adr/0008-condor-wide-working-rules.md); they apply in every Cóndor repo.
+
+- **Honest numbers.** Every number or claim shown comes from data with a source. No estimates or placeholders; if the real figure doesn't exist, show another true one or nothing.
+- **Defanged for people.** Malicious addresses in any human text are `hxxps://…[.]…`, never clickable.
+- **One look.** Brand kit in `condor-web/brands/`, visual language in `condor-web/DESIGN.md`. The logo is one SVG, no tile behind it; color only with meaning.
+- **See it before you hand it off.** Anything people see (any page, email or report the backend renders for people (the staff review UI, brand alerts)): render or screenshot it on phone and desktop, judge against `DESIGN.md`, fix, repeat. No help text, no decorative emoji, no exclamation marks.
+- **Named processes**: every process in `src/boot/` sets `process.title = "condor-<role>"` (`condor-api`, `condor-worker`…).
+- **Done**: `pnpm lint && pnpm lint:deps && pnpm typecheck && pnpm test` (and format), the same as CI.
