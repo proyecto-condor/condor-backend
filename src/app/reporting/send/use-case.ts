@@ -24,7 +24,7 @@ export interface SendReportsResult {
 }
 
 export async function sendReports(deps: SendReportsDeps): Promise<SendReportsResult> {
-  const queued = await deps.reports.nextQueued(deps.batchSize);
+  const queued = await deps.reports.claimQueued(deps.batchSize, deps.now());
   const sentToday = new Map<DestinationKind, number>();
   let sent = 0;
   let failed = 0;
@@ -65,6 +65,7 @@ export async function sendReports(deps: SendReportsDeps): Promise<SendReportsRes
       sentToday.get(kind) ?? (await deps.reports.countSentToday(kind, deps.now()));
     sentToday.set(kind, count);
     if (!canSend(kind, count, deps.limits)) {
+      await deps.reports.release(report.id, deps.now());
       deferred += 1;
       continue;
     }

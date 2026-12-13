@@ -1,13 +1,5 @@
 # Open security items
 
-## `reporting/send` can send the same report twice
-
-- **Where:** `nextQueued` in `src/infra/db/stores/report-store.ts`.
-- **Severity:** low.
-- **Date:** 2026-12-10.
-- **Evidence:** `FOR UPDATE SKIP LOCKED` runs outside a transaction, so the lock is released when the query ends. Two `send` workers in parallel can take the same report.
-- **Proposal:** claim the batch in one statement (`UPDATE … SET status = 'sending' … RETURNING`), or wrap read and send in a transaction once the database layer exists (#3).
-
 ## `subscriptions/create` has no per-IP limit
 
 - **Where:** `src/app/subscriptions/create/`.
