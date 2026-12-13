@@ -1,33 +1,25 @@
-# Pendientes de seguridad
+# Open security items
 
-## `reporting/track` visita URLs denunciadas desde el worker
+## `reporting/send` can send the same report twice
 
-- **Dónde:** `src/infra/providers/reachability/index.ts`.
-- **Severidad:** media.
-- **Fecha:** 2026-12-10.
-- **Evidencia:** el probe hace `GET` a `threat.indicator` desde la red del worker. Una amenaza confirmada cuya URL apunte a una IP interna (o a un nombre que resuelva a ella) haría que el worker consulte servicios internos (SSRF). Mitiga que solo se revisan amenazas confirmadas por una persona y que no se siguen redirecciones.
-- **Propuesta:** resolver el host y rechazar direcciones no públicas al conectar (como el envío de webhooks de `subscriptions`), o correr el probe en el sandbox aislado del analizador.
+- **Where:** `nextQueued` in `src/infra/db/stores/report-store.ts`.
+- **Severity:** low.
+- **Date:** 2026-12-10.
+- **Evidence:** `FOR UPDATE SKIP LOCKED` runs outside a transaction, so the lock is released when the query ends. Two `send` workers in parallel can take the same report.
+- **Proposal:** claim the batch in one statement (`UPDATE … SET status = 'sending' … RETURNING`), or wrap read and send in a transaction once the database layer exists (#3).
 
-## `reporting/send` puede enviar dos veces el mismo reporte
+## `subscriptions/create` has no per-IP limit
 
-- **Dónde:** `nextQueued` en `src/infra/db/stores/report-store.ts`.
-- **Severidad:** baja.
-- **Fecha:** 2026-12-10.
-- **Evidencia:** `FOR UPDATE SKIP LOCKED` corre fuera de una transacción, así que el bloqueo se suelta al terminar la consulta. Dos workers de `send` en paralelo pueden tomar el mismo reporte.
-- **Propuesta:** reclamar el lote en una sola sentencia (`UPDATE … SET status = 'sending' … RETURNING`) o envolver lectura y envío en una transacción cuando exista la capa de base de datos (#3).
+- **Where:** `src/app/subscriptions/create/`.
+- **Severity:** medium.
+- **Date:** 2026-12-10.
+- **Evidence:** it is only limited per destination; one origin can request confirmations for many different destinations.
+- **Proposal:** a per-IP limit (without storing the IP) and a captcha on the route, once the HTTP layer exists.
 
-## `subscriptions/create` sin límite por IP
+## Subscription secrets in plain text
 
-- **Dónde:** `src/app/subscriptions/create/`.
-- **Severidad:** media.
-- **Fecha:** 2026-12-10.
-- **Evidencia:** solo se limita por destino; un mismo origen puede pedir confirmaciones para muchos destinos distintos.
-- **Propuesta:** límite por IP (sin guardarla) y captcha en la ruta, cuando exista la capa HTTP.
-
-## Secretos de suscripción en texto plano
-
-- **Dónde:** columnas `signing_secret` y `unsubscribe_token` de `subscriptions`.
-- **Severidad:** baja.
-- **Fecha:** 2026-12-10.
-- **Evidencia:** quien lea la base puede firmar webhooks como Cóndor o cancelar suscripciones.
-- **Propuesta:** cifrar ambas columnas con una llave fuera de la base.
+- **Where:** columns `signing_secret` and `unsubscribe_token` of `subscriptions`.
+- **Severity:** low.
+- **Date:** 2026-12-10.
+- **Evidence:** whoever reads the database can sign webhooks as Cóndor or cancel subscriptions.
+- **Proposal:** encrypt both columns with a key kept outside the database.
