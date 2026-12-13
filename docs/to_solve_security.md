@@ -15,3 +15,19 @@
 - **Date:** 2026-12-10.
 - **Evidence:** whoever reads the database can sign webhooks as Cóndor or cancel subscriptions.
 - **Proposal:** encrypt both columns with a key kept outside the database.
+
+## `reporting/track` calls a live site with a bad certificate down
+
+- **Where:** `src/infra/providers/reachability/index.ts`.
+- **Severity:** low.
+- **Date:** 2026-12-13.
+- **Evidence:** the `https` probe verifies the certificate, so a phishing site with an expired or self-signed certificate fails all 3 attempts and counts as down. A full `https://` indicator has no `http` fallback, so `track` marks the threat `down` while the site still answers.
+- **Proposal:** skip certificate verification in this probe only (it reads the status and sends nothing secret), with a test against a local `https` server.
+
+## Report providers have no request timeout
+
+- **Where:** `src/infra/providers/google-safe-browsing/index.ts`, `src/infra/providers/cloudflare/index.ts`, `createTransport` in `src/infra/providers/smtp/`.
+- **Severity:** low.
+- **Date:** 2026-12-13.
+- **Evidence:** `fetch` has no `signal` and nodemailer keeps its defaults (up to 2 min to connect and 10 min of socket silence). A claimed report whose send hangs past the 15 min claim expiry can be claimed and sent again by another worker.
+- **Proposal:** explicit timeouts well under the claim expiry (for example `AbortSignal.timeout(10_000)` and nodemailer `connectionTimeout`/`greetingTimeout`/`socketTimeout`).

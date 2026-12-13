@@ -24,14 +24,18 @@ export interface SendReportsResult {
 }
 
 export async function sendReports(deps: SendReportsDeps): Promise<SendReportsResult> {
-  const queued = await deps.reports.claimQueued(deps.batchSize, deps.now());
   const sentToday = new Map<DestinationKind, number>();
   let sent = 0;
   let failed = 0;
   let deferred = 0;
   let retried = 0;
+  const overLimit: string[] = [];
 
-  for (const report of queued) {
+  // Claimed one at a time, so a claim only has to outlive one send.
+  for (let handled = 0; handled < deps.batchSize; handled += 1) {
+    const report = await deps.reports.claimNext(deps.now());
+    if (report === null) break;
+
     const threat = await deps.threats.getById(report.threatId);
     if (threat === null) {
       await deps.reports.markFailed(report.id, 'threat not found', deps.now());
@@ -65,7 +69,7 @@ export async function sendReports(deps: SendReportsDeps): Promise<SendReportsRes
       sentToday.get(kind) ?? (await deps.reports.countSentToday(kind, deps.now()));
     sentToday.set(kind, count);
     if (!canSend(kind, count, deps.limits)) {
-      await deps.reports.release(report.id, deps.now());
+      overLimit.push(report.id);
       deferred += 1;
       continue;
     }
@@ -83,6 +87,9 @@ export async function sendReports(deps: SendReportsDeps): Promise<SendReportsRes
       failed += 1;
     }
   }
+
+  // Released only now, so this run does not claim them again.
+  for (const id of overLimit) await deps.reports.release(id, deps.now());
 
   return { sent, failed, deferred, retried };
 }

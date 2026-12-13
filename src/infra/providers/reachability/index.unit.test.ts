@@ -36,14 +36,20 @@ describe('reachability probe', () => {
     expect(visited).toEqual([`/${status}`]);
   });
 
-  it.each(['127.0.0.1', 'localhost', '[::ffff:127.0.0.1]'])(
-    'never visits %s, and does not call it down',
-    async (host) => {
-      const guarded = createReachabilityProbe();
-      expect(await guarded.isDown(`http://${host}:${port}/404`)).toBe(false);
-      expect(visited).toEqual([]);
-    }
-  );
+  it.each([
+    '127.0.0.1',
+    'localhost',
+    '[::1]',
+    '[::ffff:127.0.0.1]',
+    '0.0.0.0',
+    '2130706433',
+    '0177.0.0.1',
+    '0x7f.1',
+  ])('never visits %s, and does not call it down', async (host) => {
+    const guarded = createReachabilityProbe();
+    expect(await guarded.isDown(`http://${host}:${port}/404`)).toBe(false);
+    expect(visited).toEqual([]);
+  });
 
   it('does not visit or call down an address that is not a web page', async () => {
     expect(await probe.isDown('ftp://falso.test/archivo')).toBe(false);

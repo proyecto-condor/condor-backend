@@ -38,7 +38,7 @@ const CLAIM_EXPIRES_MS = 15 * 60 * 1000;
 
 export interface ReportStore {
   enqueue(threatId: string, destinations: readonly Destination[], now: Date): Promise<number>;
-  claimQueued(limit: number, now: Date): Promise<Report[]>;
+  claimNext(now: Date): Promise<Report | null>;
   release(id: string, now: Date): Promise<void>;
   markSent(id: string, now: Date): Promise<void>;
   markFailed(id: string, error: string, now: Date): Promise<void>;
@@ -68,23 +68,24 @@ export function createReportStore(db: Queryable): ReportStore {
     },
 
     // Claiming and reading are one statement, so two workers cannot take the same report.
-    async claimQueued(limit, now) {
+    async claimNext(now) {
       const { rows } = await db.query<ReportRow>(
         `UPDATE reports
-         SET status = 'sending', updated_at = $2
-         WHERE id IN (
+         SET status = 'sending', updated_at = $1
+         WHERE id = (
            SELECT id FROM reports
-           WHERE (status = 'queued' OR (status = 'sending' AND updated_at < $3))
+           WHERE (status = 'queued' OR (status = 'sending' AND updated_at < $2))
              AND deleted_at IS NULL
            ORDER BY created_at
-           LIMIT $1
+           LIMIT 1
            FOR UPDATE SKIP LOCKED
          )
          RETURNING id, threat_id, destination_kind, destination, status, attempts,
                    last_error, sent_at, created_at, updated_at, deleted_at`,
-        [limit, now, new Date(now.getTime() - CLAIM_EXPIRES_MS)],
+        [now, new Date(now.getTime() - CLAIM_EXPIRES_MS)],
       );
-      return rows.map(toReport).sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+      const row = rows[0];
+      return row === undefined ? null : toReport(row);
     },
 
     async release(id, now) {

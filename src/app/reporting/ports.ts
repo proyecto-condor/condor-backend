@@ -25,8 +25,8 @@ export interface RdapPort {
 
 export interface ReportQueuePort {
   enqueue(threatId: string, destinations: readonly Destination[], now: Date): Promise<number>;
-  /** Takes queued reports for this run only: each one must be settled or released. */
-  claimQueued(limit: number, now: Date): Promise<Report[]>;
+  /** Takes the oldest queued report for this run only: it must be settled or released. */
+  claimNext(now: Date): Promise<Report | null>;
   release(id: string, now: Date): Promise<void>;
   markSent(id: string, now: Date): Promise<void>;
   markFailed(id: string, error: string, now: Date): Promise<void>;

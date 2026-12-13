@@ -39,7 +39,7 @@ describe('trackThreats', () => {
       reachability: { isDown: async (url) => url === threat.indicator },
       reports: {
         enqueue: async () => 0,
-        claimQueued: async () => [],
+        claimNext: async () => null,
         release: async () => {},
         markSent: async () => {},
         markFailed: async () => {},

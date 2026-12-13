@@ -46,7 +46,7 @@ function setup(threats: Threat[]) {
         enqueued.push({ threatId, destinations, now: enqueuedAt });
         return destinations.length;
       },
-      claimQueued: async () => [],
+      claimNext: async () => null,
       release: async () => {},
       markSent: async () => {},
       markFailed: async () => {},
