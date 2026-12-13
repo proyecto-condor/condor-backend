@@ -1,7 +1,8 @@
 # `providers/webhooks`
 
-Envío de webhooks firmados a suscriptores.
+Sends signed webhooks to subscribers.
 
-- `index.ts`: adaptador real.
-- `fake.ts`: doble para pruebas y desarrollo local.
-- `docs/`: notas del proveedor.
+- `index.ts`: real sender (public addresses only).
+- `verification.ts`, `alert.ts`: the body and headers of each kind of message.
+- `fake.ts`: double for tests and local development.
+- `docs/`: what a receiver needs to know.

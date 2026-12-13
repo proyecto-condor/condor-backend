@@ -1,29 +1,36 @@
-# `app/subscriptions` · Suscripción pública de marcas
+# `app/subscriptions` · Public brand subscription
 
-Cualquier empresa o proveedor se suscribe a las alertas de una marca y las recibe por correo, webhook o feed.
+Any company or provider subscribes to a brand's alerts and gets them by email, webhook or feed.
 
-## Casos planeados
+## Cases
 
-| Caso | Disparador | Qué hace |
+| Case | Trigger | What it does |
 |---|---|---|
-| `create` | público | Pide una suscripción (correo o webhook). Implementado, sin ruta HTTP. |
-| `verify` | público | Confirma el correo o el webhook. Implementado, sin ruta HTTP. |
-| `delete` | público | Cancela la suscripción. Implementado, sin ruta HTTP. |
-| `notify` | job | Avisa a los suscriptores cuando se confirma una amenaza de su marca. |
-| `feed` | público | Feed JSON por marca: dominios confirmados, sin la URL completa. Implementado, sin ruta HTTP. |
+| `create` | public | Requests a subscription (email or webhook). Implemented, no HTTP route. |
+| `verify` | public | Confirms the email or the webhook. Implemented, no HTTP route. |
+| `delete` | public | Cancels the subscription. Implemented, no HTTP route. |
+| `notify` | job | Alerts subscribers when a threat to their brand is confirmed. Implemented, not scheduled yet. |
+| `feed` | public | JSON feed per brand: confirmed domains, without the full URL. Implemented, no HTTP route. |
 
-## Depende de
+## Depends on
 
-- Reglas: [`domain/subscriptions`](../../domain/subscriptions/)
-- Stores: `subscription-store`, `brand-store`
-- Proveedores: [`smtp`](../../infra/providers/smtp/), [`webhooks`](../../infra/providers/webhooks/)
+- Rules: [`domain/subscriptions`](../../domain/subscriptions/)
+- Stores: `subscription-store`, `brand-store`, `alert-delivery-store`
+- Providers: [`smtp`](../../infra/providers/smtp/), [`webhooks`](../../infra/providers/webhooks/)
 
-Cada caso se crea con la forma descrita en [`app/README.md`](../README.md).
+Each case follows the shape described in [`app/README.md`](../README.md).
 
-## Cómo se protege
+## How it is protected
 
-- La respuesta de `create` es siempre igual, para no revelar quién está suscrito.
-- El token de confirmación se guarda como huella, vence en 48 h y se reenvía como mucho cada 10 min.
-- Máximo 5 confirmaciones pendientes por receptor en 24 h: el host del webhook o el buzón sin `+etiqueta`.
-- Un webhook solo puede apuntar a un host público.
-- El secreto de firma y el token de cancelación de un webhook solo se entregan en la respuesta de `verify`, nunca en el `POST` de verificación, que cualquiera podría imitar.
+- `create` always answers the same, so it never reveals who is subscribed.
+- The confirmation token is stored as a hash, expires in 48 h and is resent at most every 10 min.
+- At most 5 pending confirmations per receiver in 24 h: the webhook host, or the mailbox without its `+tag`.
+- A webhook can only point to a public host.
+- A webhook's signing secret and unsubscribe token are only given in the `verify` answer, never in the verification `POST`, which anyone could imitate.
+
+## How alerts behave
+
+- Only threats a human confirmed, checked again right before sending.
+- Only threats confirmed after the subscription was verified: a new subscriber gets no backlog.
+- One delivery per subscription and threat. A failed send is retried after 5 min, 30 min, 2 h and 12 h, then given up.
+- Delivery is at least once: a webhook receiver drops repeats by the `id` of the body.

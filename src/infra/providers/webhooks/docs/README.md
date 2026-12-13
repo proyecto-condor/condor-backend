@@ -1,22 +1,42 @@
-# Webhooks de suscripción
+# Subscription webhooks
 
-`POST` con cuerpo JSON a la URL del suscriptor.
+A `POST` with a JSON body to the subscriber's URL.
 
-## Cabeceras de las alertas
+## Alerts
 
-Las alertas (no la verificación) llevan:
+```json
+{
+  "type": "threat.confirmed",
+  "id": "alr_…",
+  "brand": "emcali",
+  "threat": {
+    "domain": "example.test",
+    "type": "phishing",
+    "status": "confirmed",
+    "firstSeen": "2026-12-10T00:00:00.000Z",
+    "confirmedAt": "2026-12-12T12:00:00.000Z",
+    "downAt": null
+  }
+}
+```
 
-- `x-condor-timestamp`: segundos unix del envío.
-- `x-condor-signature`: `sha256=<hex>` de `HMAC-SHA256(secreto, "<timestamp>.<cuerpo>")`.
+`id` repeats if the same alert is delivered twice.
 
-El receptor recalcula la firma sobre el cuerpo tal como llegó y descarta mensajes antiguos.
+## Alert headers
 
-## Verificación
+Alerts (not the verification) carry:
 
-Al suscribirse llega `{ type: "subscription.verify", brand, verifyToken }`, sin firma ni secretos: cualquiera puede hacer un `POST` al endpoint, así que ese mensaje no es de confianza. La suscripción se activa al enviar `verifyToken` a `POST /subscriptions/verify`; solo esa respuesta, que viene del dominio de Cóndor por TLS, trae `signingSecret` y `unsubscribeToken`. Un `verifyToken` falso recibe `notFound`.
+- `x-condor-timestamp`: unix seconds of the send.
+- `x-condor-signature`: `sha256=<hex>` of `HMAC-SHA256(secret, "<timestamp>.<body>")`.
 
-## Límites
+The receiver recomputes the signature over the body as it arrived and drops old messages.
 
-- Solo `https`, a direcciones IP públicas, comprobadas al conectar.
-- No se siguen redirecciones. Tiempo máximo: 10 s.
-- Cualquier respuesta fuera de 2xx es un fallo; el envío nunca lanza excepción.
+## Verification
+
+Subscribing sends `{ type: "subscription.verify", brand, verifyToken }`, with no signature and no secrets: anyone can `POST` to the endpoint, so that message is not to be trusted. The subscription is activated by sending `verifyToken` to `POST /subscriptions/verify`; only that answer, which comes from Cóndor's domain over TLS, carries `signingSecret` and `unsubscribeToken`. A fake `verifyToken` gets `notFound`.
+
+## Limits
+
+- `https` only, to public IP addresses, checked on connection.
+- Redirects are not followed. Timeout: 10 s.
+- Anything outside 2xx is a failure; sending never throws.
