@@ -7,7 +7,7 @@ describe('webhook sender', () => {
     async (url) => {
       await expect(createWebhookSender().post(url, '{}', {})).resolves.toEqual({
         status: null,
-        error: 'webhook host is not public',
+        error: 'host is not public',
       });
     }
   );

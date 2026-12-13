@@ -6,7 +6,7 @@ export type DestinationKind =
   | 'hosting'
   | 'authority';
 
-export type ReportStatus = 'queued' | 'sent' | 'failed' | 'resolved' | 'skipped';
+export type ReportStatus = 'queued' | 'sending' | 'sent' | 'failed' | 'resolved' | 'skipped';
 
 export interface Report {
   id: string;

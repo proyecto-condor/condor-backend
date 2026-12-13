@@ -33,9 +33,13 @@ function toReport(row: ReportRow): Report {
   };
 }
 
+// A worker that died mid-batch leaves reports claimed; past this they are taken again.
+const CLAIM_EXPIRES_MS = 15 * 60 * 1000;
+
 export interface ReportStore {
   enqueue(threatId: string, destinations: readonly Destination[], now: Date): Promise<number>;
-  nextQueued(limit: number): Promise<Report[]>;
+  claimNext(now: Date): Promise<Report | null>;
+  release(id: string, now: Date): Promise<void>;
   markSent(id: string, now: Date): Promise<void>;
   markFailed(id: string, error: string, now: Date): Promise<void>;
   requeue(id: string, error: string, now: Date): Promise<void>;
@@ -63,18 +67,34 @@ export function createReportStore(db: Queryable): ReportStore {
       return inserted;
     },
 
-    async nextQueued(limit) {
+    // Claiming and reading are one statement, so two workers cannot take the same report.
+    async claimNext(now) {
       const { rows } = await db.query<ReportRow>(
-        `SELECT id, threat_id, destination_kind, destination, status, attempts,
-                last_error, sent_at, created_at, updated_at, deleted_at
-         FROM reports
-         WHERE status = 'queued' AND deleted_at IS NULL
-         ORDER BY created_at
-         LIMIT $1
-         FOR UPDATE SKIP LOCKED`,
-        [limit],
+        `UPDATE reports
+         SET status = 'sending', updated_at = $1
+         WHERE id = (
+           SELECT id FROM reports
+           WHERE (status = 'queued' OR (status = 'sending' AND updated_at < $2))
+             AND deleted_at IS NULL
+           ORDER BY created_at
+           LIMIT 1
+           FOR UPDATE SKIP LOCKED
+         )
+         RETURNING id, threat_id, destination_kind, destination, status, attempts,
+                   last_error, sent_at, created_at, updated_at, deleted_at`,
+        [now, new Date(now.getTime() - CLAIM_EXPIRES_MS)],
       );
-      return rows.map(toReport);
+      const row = rows[0];
+      return row === undefined ? null : toReport(row);
+    },
+
+    async release(id, now) {
+      await db.query(
+        `UPDATE reports
+         SET status = 'queued', updated_at = $1
+         WHERE id = $2 AND status = 'sending'`,
+        [now, id],
+      );
     },
 
     async markSent(id, now) {
@@ -114,7 +134,7 @@ export function createReportStore(db: Queryable): ReportStore {
       await db.query(
         `UPDATE reports
          SET status = 'resolved', updated_at = $1
-         WHERE threat_id = $2 AND status IN ('queued', 'sent', 'failed')`,
+         WHERE threat_id = $2 AND status IN ('queued', 'sending', 'sent', 'failed')`,
         [now, threatId],
       );
     },

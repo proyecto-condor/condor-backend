@@ -1,12 +1,13 @@
 # `providers/reachability`
 
-Comprueba si el sitio denunciado (la URL exacta, no solo la raíz del dominio) dejó de responder, para el caso `reporting/track`.
+Checks whether a reported site (the exact URL, not just the domain's root) stopped answering, for `reporting/track`.
 
-- `index.ts`: hace `GET <url denunciada>` con timeout y sin seguir redirecciones (una redirección cuenta como vivo). Solo cuenta como caído si los 3 intentos fallan o responden `404`/`410`; un timeout aislado no basta.
-- `fake.ts`: conjunto de dominios caídos configurable para pruebas.
+- `index.ts`: `GET`s the reported address with a timeout and without following redirects (a redirect counts as up). It is down only if all 3 attempts fail or answer `404`/`410`; one timeout is not enough. A domain indicator is tried over `https` and `http`.
+- `fake.ts`: a configurable set of down sites, for tests.
 
-## Reglas
+## Rules
 
-- Nunca se visita un sitio malicioso para documentarlo; este probe corre sobre amenazas ya confirmadas y solo mira disponibilidad.
-- Un `502/503` transitorio no se toma como caída: el sitio puede estar vivo.
-- Se usa `PROVIDERS_MODE=fake` en pruebas y desarrollo.
+- A malicious site is never visited to document it; this probe runs on confirmed threats and only looks at availability.
+- A passing `502/503` is not a takedown: the site may be up.
+- An address that is not public, or not `http`/`https`, is never requested and never counted as down, so the threat stays listed ([`public-network`](../../public-network/)).
+- Tests and development use `PROVIDERS_MODE=fake`.

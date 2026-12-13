@@ -50,13 +50,17 @@ function setup(queued: Report[], sentToday: Record<string, number> = {}) {
   const sent: string[] = [];
   const failed: string[] = [];
   const requeued: string[] = [];
+  const released: string[] = [];
   const smtp = createSmtpFake();
   const google = createGoogleSafeBrowsingFake();
 
   const deps: SendReportsDeps = {
     reports: {
       enqueue: async () => 0,
-      nextQueued: async () => queued,
+      claimNext: async () => queued.shift() ?? null,
+      release: async (id) => {
+        released.push(id);
+      },
       markSent: async (id) => {
         sent.push(id);
       },
@@ -76,7 +80,7 @@ function setup(queued: Report[], sentToday: Record<string, number> = {}) {
     now: () => now,
   };
 
-  return { deps, sent, failed, requeued, smtp, google };
+  return { deps, sent, failed, requeued, released, smtp, google };
 }
 
 describe('sendReports', () => {
@@ -95,7 +99,7 @@ describe('sendReports', () => {
   });
 
   it('defers a report when the daily limit for its destination is reached', async () => {
-    const { deps, sent, google } = setup(
+    const { deps, sent, released, google } = setup(
       [report('rpt_1', 'google-safe-browsing')],
       { 'google-safe-browsing': DEFAULT_DAILY_LIMITS['google-safe-browsing'] },
     );
@@ -105,6 +109,32 @@ describe('sendReports', () => {
     expect(result).toEqual({ sent: 0, failed: 0, deferred: 1, retried: 0 });
     expect(sent).toEqual([]);
     expect(google.reported).toHaveLength(0);
+    expect(released).toEqual(['rpt_1']);
+  });
+
+  it('releases a deferred report only after the run, so the run does not claim it again', async () => {
+    const queued = [report('rpt_1', 'google-safe-browsing')];
+    const { deps, released } = setup(queued, {
+      'google-safe-browsing': DEFAULT_DAILY_LIMITS['google-safe-browsing'],
+    });
+    deps.reports.release = async (id) => {
+      released.push(id);
+      queued.push(report(id, 'google-safe-browsing'));
+    };
+
+    const result = await sendReports(deps);
+
+    expect(result.deferred).toBe(1);
+    expect(released).toEqual(['rpt_1']);
+  });
+
+  it('stops at the batch size', async () => {
+    const { deps, sent } = setup([report('rpt_1', 'brand'), report('rpt_2', 'brand')]);
+    deps.batchSize = 1;
+
+    await sendReports(deps);
+
+    expect(sent).toEqual(['rpt_1']);
   });
 
   it('fails when no reporter supports the destination', async () => {

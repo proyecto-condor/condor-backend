@@ -1,33 +1,33 @@
-# Pendientes de seguridad
+# Open security items
 
-## `reporting/track` visita URLs denunciadas desde el worker
+## `subscriptions/create` has no per-IP limit
 
-- **Dónde:** `src/infra/providers/reachability/index.ts`.
-- **Severidad:** media.
-- **Fecha:** 2026-12-10.
-- **Evidencia:** el probe hace `GET` a `threat.indicator` desde la red del worker. Una amenaza confirmada cuya URL apunte a una IP interna (o a un nombre que resuelva a ella) haría que el worker consulte servicios internos (SSRF). Mitiga que solo se revisan amenazas confirmadas por una persona y que no se siguen redirecciones.
-- **Propuesta:** resolver el host y rechazar direcciones no públicas al conectar (como el envío de webhooks de `subscriptions`), o correr el probe en el sandbox aislado del analizador.
+- **Where:** `src/app/subscriptions/create/`.
+- **Severity:** medium.
+- **Date:** 2026-12-10.
+- **Evidence:** it is only limited per destination; one origin can request confirmations for many different destinations.
+- **Proposal:** a per-IP limit (without storing the IP) and a captcha on the route, once the HTTP layer exists.
 
-## `reporting/send` puede enviar dos veces el mismo reporte
+## Subscription secrets in plain text
 
-- **Dónde:** `nextQueued` en `src/infra/db/stores/report-store.ts`.
-- **Severidad:** baja.
-- **Fecha:** 2026-12-10.
-- **Evidencia:** `FOR UPDATE SKIP LOCKED` corre fuera de una transacción, así que el bloqueo se suelta al terminar la consulta. Dos workers de `send` en paralelo pueden tomar el mismo reporte.
-- **Propuesta:** reclamar el lote en una sola sentencia (`UPDATE … SET status = 'sending' … RETURNING`) o envolver lectura y envío en una transacción cuando exista la capa de base de datos (#3).
+- **Where:** columns `signing_secret` and `unsubscribe_token` of `subscriptions`.
+- **Severity:** low.
+- **Date:** 2026-12-10.
+- **Evidence:** whoever reads the database can sign webhooks as Cóndor or cancel subscriptions.
+- **Proposal:** encrypt both columns with a key kept outside the database.
 
-## `subscriptions/create` sin límite por IP
+## `reporting/track` calls a live site with a bad certificate down
 
-- **Dónde:** `src/app/subscriptions/create/`.
-- **Severidad:** media.
-- **Fecha:** 2026-12-10.
-- **Evidencia:** solo se limita por destino; un mismo origen puede pedir confirmaciones para muchos destinos distintos.
-- **Propuesta:** límite por IP (sin guardarla) y captcha en la ruta, cuando exista la capa HTTP.
+- **Where:** `src/infra/providers/reachability/index.ts`.
+- **Severity:** low.
+- **Date:** 2026-12-13.
+- **Evidence:** the `https` probe verifies the certificate, so a phishing site with an expired or self-signed certificate fails all 3 attempts and counts as down. A full `https://` indicator has no `http` fallback, so `track` marks the threat `down` while the site still answers.
+- **Proposal:** skip certificate verification in this probe only (it reads the status and sends nothing secret), with a test against a local `https` server.
 
-## Secretos de suscripción en texto plano
+## Report providers have no request timeout
 
-- **Dónde:** columnas `signing_secret` y `unsubscribe_token` de `subscriptions`.
-- **Severidad:** baja.
-- **Fecha:** 2026-12-10.
-- **Evidencia:** quien lea la base puede firmar webhooks como Cóndor o cancelar suscripciones.
-- **Propuesta:** cifrar ambas columnas con una llave fuera de la base.
+- **Where:** `src/infra/providers/google-safe-browsing/index.ts`, `src/infra/providers/cloudflare/index.ts`, `createTransport` in `src/infra/providers/smtp/`.
+- **Severity:** low.
+- **Date:** 2026-12-13.
+- **Evidence:** `fetch` has no `signal` and nodemailer keeps its defaults (up to 2 min to connect and 10 min of socket silence). A claimed report whose send hangs past the 15 min claim expiry can be claimed and sent again by another worker.
+- **Proposal:** explicit timeouts well under the claim expiry (for example `AbortSignal.timeout(10_000)` and nodemailer `connectionTimeout`/`greetingTimeout`/`socketTimeout`).
