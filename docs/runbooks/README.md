@@ -1,13 +1,18 @@
 # Runbooks
 
-Guías paso a paso para operar el backend. Una por situación. Planeadas:
+Step-by-step guides to operate the backend, one per situation.
 
-| Runbook | Cuándo |
+| Runbook | When |
 |---|---|
-| `revision-humana.md` | Cómo revisar la cola del analizador y qué evidencia exigir antes de confirmar. |
-| `apelaciones.md` | Un dueño legítimo dice que su sitio está bloqueado. Meta: resolver en < 24 h. |
-| `rotacion-de-llaves.md` | Cambiar la llave de firma de listas sin dejar apps sin actualizar. |
-| `incidente-lista-envenenada.md` | Se publicó algo que no debía: cómo retirarlo y avisar. |
-| `respaldo-y-restauracion.md` | Respaldar y restaurar Postgres y la evidencia. |
+| [`human-review.md`](human-review.md) | Deciding whether a site is fraudulent: what evidence to require before confirming. |
+| [`appeals.md`](appeals.md) | A legitimate owner says their site is blocked. Target: resolved in < 24 h. |
 
-Sin IPs, contraseñas ni datos de acceso: esos viven en el servidor.
+Planned:
+
+| Runbook | When |
+|---|---|
+| `key-rotation.md` | Changing the list signing key without leaving apps behind. |
+| `poisoned-list-incident.md` | Something was published that should not have been: how to withdraw it and warn. |
+| `backup-and-restore.md` | Backing up and restoring Postgres and the evidence. |
+
+No IPs, passwords or access details: those stay on the server.
