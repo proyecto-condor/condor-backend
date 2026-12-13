@@ -1,7 +1,7 @@
 # `providers/smtp`
 
-Envío de correos (denuncias, alertas, verificaciones).
+Sends email: abuse reports, subscription verifications and brand alerts.
 
-- `index.ts`: adaptador real.
-- `fake.ts`: doble para pruebas y desarrollo local.
-- `docs/`: notas del proveedor.
+- `index.ts`, `subscription-mailer.ts`, `alert-mailer.ts`: real adapters, one per kind of message.
+- `fake.ts`, `*-fake.ts`: doubles for tests and local development.
+- `docs/`: provider notes.
