@@ -32,14 +32,15 @@
 
 ## Project status
 
-**As of 2026-12-13:** Proyecto Cóndor is in an early build: the open threat data has public releases, while the apps, the site and the desktop client are still under construction and have no releases. `condor-backend` is partly built: the `brands`, `reporting` and `subscriptions` contexts exist as tested use cases with fake providers, but there is no running service yet (no HTTP routes, database connection, process entry points or CI workflow).
+**As of 2026-12-13:** Proyecto Cóndor is in an early build: the open threat data has public releases, while the apps, the site and the desktop client are still under construction and have no releases. `condor-backend` is partly built: the `brands`, `reporting`, `subscriptions` and part of `ingestion` contexts exist as tested use cases with fake providers, but there is no running service yet (no HTTP server, database connection, process entry points or CI workflow).
 
-**Works today** (verified on `main` on 2026-12-13: `pnpm test` passes 178 tests in 32 files; `pnpm typecheck`, `pnpm lint` and `pnpm lint:deps` pass):
+**Works today** (verified on `main` on 2026-12-13: `pnpm test` passes 232 tests in 35 files; `pnpm typecheck`, `pnpm lint` and `pnpm lint:deps` pass):
 
 - Brand matching: lookalike and typosquatting rules, and a guarantee that official domains are never flagged ([`domain/brands`](src/domain/brands/), [`app/brands`](src/app/brands/)).
 - A seed of 66 brands (43 Colombia, 23 Ecuador; 44 with sourced official domains), generated from `condor-datos` with `pnpm brands:sync` ([`config/brands`](config/brands/)).
 - Abuse reporting use cases `plan`, `send` and `track`, with RDAP, SMTP, Google Safe Browsing, Cloudflare and reachability providers, each with a fake ([`app/reporting`](src/app/reporting/)).
 - Brand subscriptions: `create`, `verify`, `delete`, `notify` and a public per-brand `feed`, with signed webhooks ([`app/subscriptions`](src/app/subscriptions/)).
+- Opt-in candidate intake from the apps: `submit-candidates` validates SMS links and rare domains, never stores official brand domains, and queues `candidate.found` in the outbox ([`app/ingestion`](src/app/ingestion/), [ADR 0010](docs/adr/0010-opt-in-candidate-intake-from-apps.md)). Its route is defined but no server mounts it yet.
 - Simulated phishing fixture sites on reserved `.test` domains ([`tests/fixtures`](tests/fixtures/)).
 - Runbooks for [human review](docs/runbooks/human-review.md) and [appeals](docs/runbooks/appeals.md).
 - Layer rules enforced by `dependency-cruiser` ([`.dependency-cruiser.cjs`](.dependency-cruiser.cjs)).
@@ -48,12 +49,12 @@
 
 - [#10 `reporting`](https://github.com/proyecto-condor/condor-backend/issues/10), [#11 `subscriptions`](https://github.com/proyecto-condor/condor-backend/issues/11), [#4 `brands`](https://github.com/proyecto-condor/condor-backend/issues/4) and [#5 brand seed](https://github.com/proyecto-condor/condor-backend/issues/5): use cases merged; HTTP routes, scheduling, staff cases and the real wiring are still pending.
 - [#13 end-to-end tests](https://github.com/proyecto-condor/condor-backend/issues/13): the fixture sites are merged; `tests/flows` is still empty.
-- [#2 skeleton](https://github.com/proyecto-condor/condor-backend/issues/2): boot, HTTP, database and outbox are not built yet; there is no CI workflow in this repo.
+- [#6 `ingestion`](https://github.com/proyecto-condor/condor-backend/issues/6): opt-in app intake merged; CT logs, new domains, malware feeds and community reports are still pending.
+- [#2 skeleton](https://github.com/proyecto-condor/condor-backend/issues/2): `defineRoute`, the envelope and the `outbox` table exist; boot, the HTTP server, the database connection and the outbox dispatcher are not built yet; there is no CI workflow in this repo.
 - Open [security items](docs/to_solve_security.md) and [ADR 0009](docs/adr/0009-send-email-with-resend.md) (Resend for email, proposed).
 
 **Not started / next:**
 
-- [#6 `ingestion`](https://github.com/proyecto-condor/condor-backend/issues/6) (CT logs, new domains, malware feeds).
 - [#7 `analysis`](https://github.com/proyecto-condor/condor-backend/issues/7) (sandbox, LLM classification, human review queue).
 - [#8 `threats`](https://github.com/proyecto-condor/condor-backend/issues/8) (lifecycle and appeals).
 - [#9 `distribution`](https://github.com/proyecto-condor/condor-backend/issues/9) (signed lists, deltas, anonymous signals).
@@ -75,7 +76,7 @@ Requires Node 22 or newer and pnpm.
 | Repo | Status as of 2026-12-13 |
 |---|---|
 | [`condor-datos`](https://github.com/proyecto-condor/condor-datos) | Released: [v0.2.0](https://github.com/proyecto-condor/condor-datos/releases/tag/v0.2.0) lists 368 phishing sites in Colombia and Ecuador. No open issues. |
-| [`condor-backend`](https://github.com/proyecto-condor/condor-backend) | This repo: use cases and tests for brands, reporting and subscriptions; no running service or release. |
+| [`condor-backend`](https://github.com/proyecto-condor/condor-backend) | This repo: use cases and tests for brands, reporting, subscriptions and opt-in candidate intake; no running service or release. |
 | [`condor-apps`](https://github.com/proyecto-condor/condor-apps) | Rust workspace with domain matching, DNS query parsing and a block-signal engine, with Rust CI; Android and iOS apps are open issues ([#5](https://github.com/proyecto-condor/condor-apps/issues/5), [#8](https://github.com/proyecto-condor/condor-apps/issues/8)). No release. |
 | [`condor-web`](https://github.com/proyecto-condor/condor-web) | Site under construction: guides, security headers and a downloads page merged; search, report and company pages are open issues. No release. |
 | [`condor-desktop`](https://github.com/proyecto-condor/condor-desktop) | Early: only the initial docs are merged; resolver, service, block page and installer are open issues ([#2](https://github.com/proyecto-condor/condor-desktop/issues/2) to [#5](https://github.com/proyecto-condor/condor-desktop/issues/5)). No release. |
@@ -182,7 +183,7 @@ flowchart LR
   <tr>
     <td valign="top">
       <h3>Your browsing is yours</h3>
-      Checking happens on your device. Your history never leaves it; only the blocked malicious domain is reported, anonymously.
+      Checking happens on your device. Your history never leaves it; only the blocked malicious domain is reported, anonymously. If you opt in, the app also sends links from your SMS and unusual domains for review: never the message, the sender or the full address you visited.
     </td>
     <td valign="top">
       <h3>Open data</h3>

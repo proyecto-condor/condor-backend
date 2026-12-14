@@ -13,3 +13,4 @@ Every important decision is written down: context, decision, alternatives and co
 | [0007](0007-english-for-code-and-docs.md) | English for code and docs, Spanish only for what people read | Accepted |
 | [0008](0008-condor-wide-working-rules.md) | Cóndor-wide working rules | Accepted |
 | [0009](0009-send-email-with-resend.md) | Send email through Resend | Proposed |
+| [0010](0010-opt-in-candidate-intake-from-apps.md) | Opt-in candidate intake from the apps | Accepted |

@@ -29,6 +29,7 @@ Disinformation, end-user accounts, dashboards for the public, analysis of files 
 | IN-3 | Import URLs from public malware feeds relevant to CO/EC. |
 | IN-4 | Receive community reports (`POST /ingestion/community`) with captcha and a per-IP limit. |
 | IN-5 | Deduplicate: a domain is not analyzed again within the re-evaluation window. |
+| IN-6 | Receive opt-in candidates from the apps (`POST /ingestion/submit-candidates`): SMS links and rare visited domains, without IP or identifiers; official domains are never stored ([ADR 0010](../adr/0010-opt-in-candidate-intake-from-apps.md)). |
 
 ### 3.3 `analysis`
 
@@ -88,7 +89,7 @@ Disinformation, end-user accounts, dashboards for the public, analysis of files 
 |---|---|
 | Detection | From domain registered to list published: < 24 h (first-scope goal). |
 | False positives | < 0.1 % of what is listed. |
-| Privacy | Zero user history. No IPs in logs or in the database. |
+| Privacy | Zero user history. No IPs in logs or in the database. The only exception is IN-6, opt-in on the device: a domain (and for SMS a link) with its hour, never tied to a person. |
 | Security | Signing key outside the API server. Isolated sandbox. `gitleaks` in CI. |
 | Operations | Everything runs with `docker compose`. Daily backup of Postgres and evidence. |
 

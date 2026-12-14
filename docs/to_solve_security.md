@@ -31,3 +31,11 @@
 - **Date:** 2026-12-13.
 - **Evidence:** `fetch` has no `signal` and nodemailer keeps its defaults (up to 2 min to connect and 10 min of socket silence). A claimed report whose send hangs past the 15 min claim expiry can be claimed and sent again by another worker.
 - **Proposal:** explicit timeouts well under the claim expiry (for example `AbortSignal.timeout(10_000)` and nodemailer `connectionTimeout`/`greetingTimeout`/`socketTimeout`).
+
+## `ingestion/submit-candidates` has no per-client rate limit
+
+- **Where:** `src/app/ingestion/submit-candidates/`.
+- **Severity:** medium.
+- **Date:** 2026-12-13.
+- **Evidence:** the route is public and the API must not read or keep IPs ([ADR 0010](adr/0010-opt-in-candidate-intake-from-apps.md)). It is bounded only per request (50 items, 256 KiB) and globally (1,000 new candidates per hour). One client can fill the global bound, delaying real candidates for an hour, or keep updating existing rows.
+- **Proposal:** a per-client limit at the edge or reverse proxy (for example a token bucket keyed by IP held only in the proxy's memory, never logged), before the HTTP layer is exposed. Later, anonymous proof of an installed app (App Attest / Play Integrity) without a stable device ID.

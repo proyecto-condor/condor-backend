@@ -11,16 +11,17 @@ This document describes the target design. What exists on `main`:
 | `brands` | `seed` use case, brand store, `domain/brands` rules (match, lookalike, official domains). Staff cases not built. |
 | `reporting` | `plan`, `send` and `track` use cases with real and fake providers (RDAP, SMTP, Google Safe Browsing, Cloudflare, reachability). Not scheduled yet. |
 | `subscriptions` | `create`, `verify`, `delete`, `notify` and `feed` use cases with SMTP and webhook providers. No HTTP routes, not scheduled yet. |
-| `ingestion`, `analysis`, `threats`, `distribution`, `open-data` | Planned: only folder READMEs. |
+| `ingestion` | `submit-candidates`: opt-in intake of SMS links and rare domains from the apps, into the `candidates` table with a `candidate.found` outbox event ([ADR 0010](adr/0010-opt-in-candidate-intake-from-apps.md)). CT, NRD, feeds and community not built. |
+| `analysis`, `threats`, `distribution`, `open-data` | Planned: only folder READMEs. |
 
-Cross-cutting pieces that are **not built yet**: `boot/` (no process starts), `infra/http`, the database connection and migration runner (there are SQL migrations and stores, but nothing connects them), `infra/events` (outbox), `infra/docker|compose|deploy`, `tests/flows` and a CI workflow. Today the contexts talk through direct calls in tests, not through the outbox. `dependency-cruiser` runs through `pnpm lint:deps`.
+Cross-cutting pieces: `infra/http` has `defineRoute` and `handleRoute` (envelope and error mapping) but no server; `infra/events` has the `outbox` table but no dispatcher. **Not built yet**: `boot/` (no process starts), the HTTP server, the database connection and migration runner (there are SQL migrations and stores, but nothing connects them), the outbox dispatcher, `infra/docker|compose|deploy`, `tests/flows` and a CI workflow. Today the contexts talk through direct calls in tests, not through the outbox. `dependency-cruiser` runs through `pnpm lint:deps`.
 
 ## Overview
 
 ```mermaid
 flowchart LR
     subgraph Sources
-        CT[CT logs] & NRD[New domains] & MF[Malware feeds] & CM[Community] & SG[App signals]
+        CT[CT logs] & NRD[New domains] & MF[Malware feeds] & CM[Community] & SG[App signals] & AC[Opt-in app candidates]
     end
     subgraph Backend["condor-backend"]
         ING[ingestion] -->|candidate.found| AN[analysis]
