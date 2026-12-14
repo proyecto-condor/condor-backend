@@ -17,7 +17,7 @@ export const fixtureSites: readonly FixtureSite[] = [
     domain: 'bancolombia-seguridad.test',
     brandSlug: 'bancolombia',
     verdict: 'phishing',
-    lure: 'Cuenta bloqueada: hay que validar usuario y clave.',
+    lure: 'Account blocked: username and password must be validated.',
     targets: ['credentials'],
   },
   {
@@ -25,7 +25,7 @@ export const fixtureSites: readonly FixtureSite[] = [
     domain: 'claro-recargas-promo.test',
     brandSlug: 'claro',
     verdict: 'phishing',
-    lure: 'Recarga con saldo doble pagando con tarjeta.',
+    lure: 'Top-up with double balance, paid by card.',
     targets: ['card'],
   },
   {
@@ -33,7 +33,7 @@ export const fixtureSites: readonly FixtureSite[] = [
     domain: 'dhl-entregas-co.test',
     brandSlug: 'dhl',
     verdict: 'phishing',
-    lure: 'Paquete retenido en aduana: pagar $4.900 para liberarlo.',
+    lure: 'Parcel held at customs: pay $4,900 to release it.',
     targets: ['card'],
   },
   {
@@ -41,7 +41,7 @@ export const fixtureSites: readonly FixtureSite[] = [
     domain: 'claroscuro-fotografia.test',
     brandSlug: null,
     verdict: 'legitimate',
-    lure: 'Estudio de fotografía cuyo nombre contiene «claro»; no suplanta a nadie.',
+    lure: 'Photography studio whose name contains “claro”; it impersonates no one.',
     targets: [],
   },
 ];

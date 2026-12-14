@@ -1,10 +1,10 @@
 # `domain/distribution`
 
-Reglas puras de listas para las apps. Se prueban con objetos planos: sin base de datos, red ni reloj real.
+Pure rules for the lists for the apps. Tested with plain objects: no database, network or real clock.
 
-## Planeado
+## Planned
 
-- `snapshot.ts`: formato de la lista (hashes de dominios), versión y cálculo de deltas.
-- `signal.ts`: qué se acepta en una señal y qué se descarta (privacidad por diseño).
+- `snapshot.ts`: list format (domain hashes), version and delta computation.
+- `signal.ts`: what is accepted in a signal and what is discarded (privacy by design).
 
-Cada regla tiene su `*.unit.test.ts`.
+Each rule has its `*.unit.test.ts`.

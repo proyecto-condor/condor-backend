@@ -1,6 +1,6 @@
 # `src/app`
 
-Un folder por **contexto**; dentro, un folder por **caso de uso**. Lo que cambia junto vive junto.
+One folder per **context**; inside it, one folder per **use case**. What changes together lives together.
 
 ```
 app/<context>/<case>/
@@ -12,25 +12,25 @@ app/<context>/<case>/
   tests/        # use-case.unit.test.ts (literal doubles) + e2e.test.ts
 ```
 
-- Los jobs usan la misma forma con `job.ts` en vez de `route.ts`.
-- Rutas: `POST /<context>/<case>`. La URL sale del path; los `(grupos)` no entran en la URL.
-- Código que usa un solo caso se queda en su folder. Sube a `_shared/` del contexto solo si dos casos lo necesitan **y** cambian por la misma razón.
-- Antes de crear un caso nuevo, busca uno existente que se pueda extender (`update` con campos opcionales, `list` con filtros).
+- Jobs use the same shape with `job.ts` instead of `route.ts`.
+- Routes: `POST /<context>/<case>`. The URL comes from the path; `(groups)` do not enter the URL.
+- Code used by a single case stays in its folder. It moves up to the context's `_shared/` only if two cases need it **and** change for the same reason.
+- Before creating a new case, look for an existing one that can be extended (`update` with optional fields, `list` with filters).
 
-| Contexto | Qué resuelve |
+| Context | What it solves |
 |---|---|
-| [`brands`](brands/) | Marcas vigiladas |
-| [`ingestion`](ingestion/) | Ingesta de candidatos |
-| [`analysis`](analysis/) | Analizador IA |
-| [`threats`](threats/) | Catálogo de amenazas |
-| [`distribution`](distribution/) | Listas para las apps |
-| [`reporting`](reporting/) | Denuncias |
-| [`subscriptions`](subscriptions/) | Suscripción pública de marcas |
-| [`open-data`](open-data/) | Datos abiertos |
+| [`brands`](brands/) | Watched brands |
+| [`ingestion`](ingestion/) | Candidate ingestion |
+| [`analysis`](analysis/) | AI analyzer |
+| [`threats`](threats/) | Threat catalog |
+| [`distribution`](distribution/) | Lists for the apps |
+| [`reporting`](reporting/) | Reports |
+| [`subscriptions`](subscriptions/) | Public brand subscriptions |
+| [`open-data`](open-data/) | Open data |
 
-## Cómo se hablan los contextos
+## How contexts talk to each other
 
-Por **eventos** guardados en un *outbox* (misma transacción que el cambio), despachados por el worker:
+Through **events** stored in an *outbox* (same transaction as the change), dispatched by the worker:
 
 ```
 ingestion ──candidate.found──▶ analysis ──threat.confirmed──▶ threats ──threat.listed──▶ distribution

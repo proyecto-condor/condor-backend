@@ -1,6 +1,6 @@
 # Arquitectura de `condor-backend`
 
-The backend detects, analyzes, distributes and reports. It is TypeScript on Node.js, with PostgreSQL, organized by **use case** in hexagonal architecture ([ADR 0001](adr/0001-casos-de-uso-hexagonales.md)).
+The backend detects, analyzes, distributes and reports. It is TypeScript on Node.js, with PostgreSQL, organized by **use case** in hexagonal architecture ([ADR 0001](adr/0001-hexagonal-use-cases.md)).
 
 ## Status (2026-12-13)
 

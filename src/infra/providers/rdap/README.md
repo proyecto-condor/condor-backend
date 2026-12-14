@@ -1,7 +1,7 @@
 # `providers/rdap`
 
-Consulta RDAP/WHOIS: registrador, fecha de creación, contacto de abuso.
+RDAP/WHOIS lookup: registrar, creation date, abuse contact.
 
-- `index.ts`: adaptador real.
-- `fake.ts`: doble para pruebas y desarrollo local.
-- `docs/`: notas del proveedor.
+- `index.ts`: real adapter.
+- `fake.ts`: double for tests and local development.
+- `docs/`: provider notes.

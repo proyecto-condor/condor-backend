@@ -1,19 +1,19 @@
 # `providers/cloudflare`
 
-Reporta un dominio abusivo cuando el sitio está detrás de Cloudflare.
+Reports an abusive domain when the site is behind Cloudflare.
 
-- `index.ts`: adaptador real (POST directo con token).
-- `fake.ts`: doble seleccionable con `PROVIDERS_MODE=fake`.
-- `docs/`: estas notas.
+- `index.ts`: real adapter (direct POST with token).
+- `fake.ts`: double selectable with `PROVIDERS_MODE=fake`.
+- `docs/`: these notes.
 
-## Configuración
+## Configuration
 
-- `CLOUDFLARE_ABUSE_URL`: endpoint de reporte de abuso.
-- `CLOUDFLARE_TOKEN`: token con permiso de reporte.
+- `CLOUDFLARE_ABUSE_URL`: abuse report endpoint.
+- `CLOUDFLARE_TOKEN`: token with report permission.
 
-## Reglas
+## Rules
 
-- Solo se planifica cuando RDAP identifica a Cloudflare como hosting (ver `domain/reporting/destinations.ts`).
-- Se envía el dominio y la URL crudos; el texto humano va aparte y desactivado.
-- Un fallo deja el reporte en `failed` para reintento; el límite diario evita bucles.
-- Las pruebas usan `fake.ts`.
+- Only planned when RDAP identifies Cloudflare as the hosting (see `domain/reporting/destinations.ts`).
+- The raw domain and URL are sent; the human text goes separately and defanged.
+- A failure leaves the report as `failed` for retry; the daily limit prevents loops.
+- Tests use `fake.ts`.

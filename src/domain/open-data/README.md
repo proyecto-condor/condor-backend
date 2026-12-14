@@ -1,9 +1,9 @@
 # `domain/open-data`
 
-Reglas puras de datos abiertos. Se prueban con objetos planos: sin base de datos, red ni reloj real.
+Pure rules for open data. Tested with plain objects: no database, network or real clock.
 
-## Planeado
+## Planned
 
-- `format.ts`: esquema público versionado del exporte.
+- `format.ts`: versioned public schema of the export.
 
-Cada regla tiene su `*.unit.test.ts`.
+Each rule has its `*.unit.test.ts`.

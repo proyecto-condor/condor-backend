@@ -1,20 +1,20 @@
-# `app/brands` · Marcas vigiladas
+# `app/brands` · Watched brands
 
-La lista de marcas que Cóndor protege: dominios oficiales (nunca se bloquean), palabras clave, variantes sospechosas y contacto de seguridad.
+The list of brands Cóndor protects: official domains (never blocked), keywords, suspicious variants and security contact.
 
-## Casos
+## Cases
 
-| Caso | Disparador | Estado | Qué hace |
+| Case | Trigger | Status | What it does |
 |---|---|---|---|
-| `seed` | job | Implementado | Carga `config/brands/*.yaml`, normaliza los dominios y hace un upsert idempotente. |
-| `create` | staff | Planeado | Registra una marca. |
-| `update` | staff | Planeado | Edita una marca (todos los campos opcionales). |
-| `list` | staff | Planeado | Lista marcas con filtros opcionales. |
+| `seed` | job | Implemented | Loads `config/brands/*.yaml`, normalizes the domains and does an idempotent upsert. |
+| `create` | staff | Planned | Registers a brand. |
+| `update` | staff | Planned | Edits a brand (all fields optional). |
+| `list` | staff | Planned | Lists brands with optional filters. |
 
-## Depende de
+## Depends on
 
-- Reglas: [`domain/brands`](../../domain/brands/)
+- Rules: [`domain/brands`](../../domain/brands/)
 - Stores: `brand-store`
-- Proveedores: —
+- Providers: —
 
-Cada caso se crea con la forma descrita en [`app/README.md`](../README.md).
+Each case is created with the shape described in [`app/README.md`](../README.md).

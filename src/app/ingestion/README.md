@@ -1,21 +1,21 @@
-# `app/ingestion` · Ingesta de candidatos
+# `app/ingestion` · Candidate ingestion
 
-Encuentra dominios y URLs que *podrían* ser fraude, lo antes posible, y los registra como candidatos para el analizador.
+Finds domains and URLs that *could* be fraud, as early as possible, and registers them as candidates for the analyzer.
 
-## Casos planeados
+## Planned cases
 
-| Caso | Disparador | Qué hace |
+| Case | Trigger | What it does |
 |---|---|---|
-| `(sources)/ct-log` | job | Procesa el stream de Certificate Transparency. |
-| `(sources)/nrd` | job | Procesa la lista diaria de dominios recién registrados. |
-| `(sources)/malware-feed` | job | Toma URLs de feeds públicos relevantes para CO/EC. |
-| `(sources)/community` | público | Recibe un reporte de la comunidad (con captcha y límite por IP). |
-| `(sources)/app-signal` | job | Convierte señales anónimas de las apps en candidatos. |
+| `(sources)/ct-log` | job | Processes the Certificate Transparency stream. |
+| `(sources)/nrd` | job | Processes the daily list of newly registered domains. |
+| `(sources)/malware-feed` | job | Takes URLs from public feeds relevant to CO/EC. |
+| `(sources)/community` | public | Receives a community report (with captcha and a per-IP limit). |
+| `(sources)/app-signal` | job | Turns anonymous app signals into candidates. |
 
-## Depende de
+## Depends on
 
-- Reglas: [`domain/ingestion`](../../domain/ingestion/)
+- Rules: [`domain/ingestion`](../../domain/ingestion/)
 - Stores: `candidate-store`
-- Proveedores: [`ct-logs`](../../infra/providers/ct-logs/), [`nrd`](../../infra/providers/nrd/), [`urlhaus`](../../infra/providers/urlhaus/)
+- Providers: [`ct-logs`](../../infra/providers/ct-logs/), [`nrd`](../../infra/providers/nrd/), [`urlhaus`](../../infra/providers/urlhaus/)
 
-Cada caso se crea con la forma descrita en [`app/README.md`](../README.md).
+Each case is created with the shape described in [`app/README.md`](../README.md).

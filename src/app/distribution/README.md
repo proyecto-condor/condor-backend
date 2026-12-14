@@ -1,19 +1,19 @@
-# `app/distribution` · Listas para las apps
+# `app/distribution` · Lists for the apps
 
-Entrega a las apps la lista de amenazas firmada, en deltas pequeños, y recibe los reportes anónimos de bloqueo.
+Delivers the signed threat list to the apps, in small deltas, and receives anonymous block reports.
 
-## Casos planeados
+## Planned cases
 
-| Caso | Disparador | Qué hace |
+| Case | Trigger | What it does |
 |---|---|---|
-| `publish-snapshot` | job | Genera y firma una versión nueva cuando cambia el catálogo. |
-| `delta` | público | Devuelve lo necesario para pasar de la versión N a la última. |
-| `signal` | público | Recibe un reporte anónimo: hash del dominio + país + hora redondeada. Sin ID de dispositivo ni IP guardada. |
+| `publish-snapshot` | job | Generates and signs a new version when the catalog changes. |
+| `delta` | public | Returns what is needed to go from version N to the latest. |
+| `signal` | public | Receives an anonymous report: domain hash + country + rounded hour. No device ID and no stored IP. |
 
-## Depende de
+## Depends on
 
-- Reglas: [`domain/distribution`](../../domain/distribution/)
+- Rules: [`domain/distribution`](../../domain/distribution/)
 - Stores: `snapshot-store`, `signal-store`
-- Proveedores: [`signer`](../../infra/providers/signer/)
+- Providers: [`signer`](../../infra/providers/signer/)
 
-Cada caso se crea con la forma descrita en [`app/README.md`](../README.md).
+Each case is created with the shape described in [`app/README.md`](../README.md).

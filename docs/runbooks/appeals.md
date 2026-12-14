@@ -1,6 +1,6 @@
 # Appeals
 
-A legitimate owner says their site is blocked. Requirement: TH-3 ([spec](../specs/0001-backend-primer-alcance.md)). **Appeals come before any other work.**
+A legitimate owner says their site is blocked. Requirement: TH-3 ([spec](../specs/0001-backend-first-scope.md)). **Appeals come before any other work.**
 
 **Target: resolved in under 24 hours.**
 

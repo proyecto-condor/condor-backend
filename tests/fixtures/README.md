@@ -1,25 +1,25 @@
 # `tests/fixtures`
 
-Sitios falsos de prueba, certificados de ejemplo y respuestas grabadas. Solo dominios reservados. Prohibido subir malware real.
+Fake test sites, sample certificates and recorded responses. Reserved domains only. Uploading real malware is forbidden.
 
 ## `sites/`
 
-Páginas de phishing **simuladas** en HTML estático, para los flujos de `tests/flows` y para el analizador. `manifest.ts` describe cada una: dominio, marca que suplanta, veredicto esperado, gancho y datos que pide.
+**Simulated** phishing pages in static HTML, for the `tests/flows` flows and for the analyzer. `manifest.ts` describes each one: domain, impersonated brand, expected verdict, lure and the data it asks for. The page copy itself is in Spanish, as the real lures are.
 
-| Carpeta | Dominio | Veredicto | Qué simula |
+| Folder | Domain | Verdict | What it simulates |
 |---|---|---|---|
-| `bank-login` | `bancolombia-seguridad.test` | phishing | «Cuenta bloqueada»; pide usuario y clave. |
-| `carrier-topup` | `claro-recargas-promo.test` | phishing | Recarga con saldo doble; pide tarjeta. |
-| `parcel-fee` | `dhl-entregas-co.test` | phishing | Paquete retenido en aduana; pide tarjeta. |
-| `lookalike-legit` | `claroscuro-fotografia.test` | legítimo | Nombre parecido a una marca sin suplantarla: trampa de falso positivo. |
+| `bank-login` | `bancolombia-seguridad.test` | phishing | "Account blocked"; asks for username and password. |
+| `carrier-topup` | `claro-recargas-promo.test` | phishing | Top-up with double balance; asks for a card. |
+| `parcel-fee` | `dhl-entregas-co.test` | phishing | Parcel held at customs; asks for a card. |
+| `lookalike-legit` | `claroscuro-fotografia.test` | legitimate | Name similar to a brand without impersonating it: false-positive trap. |
 
-`manifest.test.ts` garantiza que cada página:
+`manifest.test.ts` guarantees that each page:
 
-- vive en un dominio `.test`;
-- no tiene `<script>`, URLs absolutas ni formularios que envíen a otro lado (`action="#"`);
-- pide exactamente los datos que declara el manifiesto;
-- tiene carpeta y entrada en el manifiesto, sin sobrantes.
+- lives on a `.test` domain;
+- has no `<script>`, absolute URLs or forms that submit elsewhere (`action="#"`);
+- asks for exactly the data the manifest declares;
+- has a folder and a manifest entry, with no leftovers.
 
-El caso «dominio oficial nunca es amenaza» no está aquí: un dominio oficial es real por definición. Lo cubre la prueba de regresión de `domain/brands` sobre la semilla.
+The "official domain is never a threat" case is not here: an official domain is real by definition. The `domain/brands` regression test over the seed covers it.
 
-Para agregar un sitio: crea `sites/<carpeta>/index.html` y su entrada en `manifest.ts`.
+To add a site: create `sites/<folder>/index.html` and its entry in `manifest.ts`.

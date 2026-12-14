@@ -1,21 +1,21 @@
-# `app/open-data` · Datos abiertos
+# `app/open-data` · Open data
 
-Publica el catálogo en `condor-datos`: exporte diario en CSV y JSON, con fuente y evidencia.
+Publishes the catalog to `condor-datos`: daily export in CSV and JSON, with source and evidence.
 
-## Casos planeados
+## Planned cases
 
-| Caso | Disparador | Qué hace |
+| Case | Trigger | What it does |
 |---|---|---|
-| `export` | job | Construye el exporte del día y lo publica en el repositorio de datos. |
+| `export` | job | Builds the day's export and publishes it to the data repository. |
 
-## Depende de
+## Depends on
 
-- Reglas: [`domain/open-data`](../../domain/open-data/)
+- Rules: [`domain/open-data`](../../domain/open-data/)
 - Stores: —
-- Proveedores: [`github-export`](../../infra/providers/github-export/)
+- Providers: [`github-export`](../../infra/providers/github-export/)
 
-Cada caso se crea con la forma descrita en [`app/README.md`](../README.md).
+Each case is created with the shape described in [`app/README.md`](../README.md).
 
-## Formato
+## Format
 
-El exporte produce exactamente lo que define [`condor-datos/exports`](https://github.com/proyecto-condor/condor-datos/tree/main/exports): `domains.txt` (un dominio por línea), `threats.json` y `threats.csv`, validados contra [`schema/threat.schema.json`](https://github.com/proyecto-condor/condor-datos/blob/main/schema/threat.schema.json). Los casos curados a mano en `condor-datos/threats/` también se importan al catálogo.
+The export produces exactly what is defined by [`condor-datos/exports`](https://github.com/proyecto-condor/condor-datos/tree/main/exports): `domains.txt` (one domain per line), `threats.json` and `threats.csv`, validated against [`schema/threat.schema.json`](https://github.com/proyecto-condor/condor-datos/blob/main/schema/threat.schema.json). Cases curated by hand in `condor-datos/threats/` are also imported into the catalog.

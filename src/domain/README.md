@@ -1,20 +1,20 @@
 # `src/domain`
 
-Las preguntas del negocio, respondidas con código puro: ¿este dominio suplanta a una marca? ¿este veredicto basta para bloquear? ¿esta transición de estado es válida?
+Business questions, answered with pure code: does this domain impersonate a brand? Is this verdict enough to block? Is this state transition valid?
 
-Un archivo entra aquí solo si **responde una pregunta del negocio**, lo usa **más de un caso** y se prueba con **objetos planos**. Si no hay regla que extraer, no hay archivo en `domain/`.
+A file goes here only if it **answers a business question**, is used by **more than one case** and is tested with **plain objects**. If there is no rule to extract, there is no file in `domain/`.
 
-| Carpeta | Qué va |
+| Folder | What goes in it |
 |---|---|
-| [`entities/`](entities/) | Tipos planos de cada tabla (`Threat`, `Brand`, `Candidate`…). Una columna nueva entra aquí primero. |
-| [`errors.ts`] | Jerarquía `DomainError` (`invalid`, `notFound`, `forbidden`, `conflict`, `tooManyRequests`, `internal`). Se traduce a HTTP en un solo lugar. |
-| [`brands/`](brands/) | Reglas de marcas vigiladas. |
-| [`ingestion/`](ingestion/) | Reglas de ingesta de candidatos. |
-| [`analysis/`](analysis/) | Reglas de analizador ia. |
-| [`threats/`](threats/) | Reglas de catálogo de amenazas. |
-| [`distribution/`](distribution/) | Reglas de listas para las apps. |
-| [`reporting/`](reporting/) | Reglas de denuncias. |
-| [`subscriptions/`](subscriptions/) | Reglas de suscripciones. |
-| [`open-data/`](open-data/) | Reglas de datos abiertos. |
+| [`entities/`](entities/) | Plain types for each table (`Threat`, `Brand`, `Candidate`…). A new column goes here first. |
+| [`errors.ts`] | `DomainError` hierarchy (`invalid`, `notFound`, `forbidden`, `conflict`, `tooManyRequests`, `internal`). Translated to HTTP in a single place. |
+| [`brands/`](brands/) | Rules for watched brands. |
+| [`ingestion/`](ingestion/) | Rules for candidate ingestion. |
+| [`analysis/`](analysis/) | Rules for the AI analyzer. |
+| [`threats/`](threats/) | Rules for the threat catalog. |
+| [`distribution/`](distribution/) | Rules for the lists for the apps. |
+| [`reporting/`](reporting/) | Rules for reports. |
+| [`subscriptions/`](subscriptions/) | Rules for subscriptions. |
+| [`open-data/`](open-data/) | Rules for open data. |
 
-Prohibido importar de `app/`, `infra/`, `config/`, HTTP o la base de datos. El tiempo llega por parámetro (`now`), nunca `new Date()`.
+Importing from `app/`, `infra/`, `config/`, HTTP or the database is forbidden. Time comes in as a parameter (`now`), never `new Date()`.

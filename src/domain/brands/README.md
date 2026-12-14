@@ -1,12 +1,12 @@
 # `domain/brands`
 
-Reglas puras de marcas vigiladas. Se prueban con objetos planos: sin base de datos, red ni reloj real.
+Pure rules for watched brands. Tested with plain objects: no database, network or real clock.
 
-## Reglas
+## Rules
 
-- `normalize-domain.ts`: minúsculas, quita esquema/`www.`/puerto/ruta y convierte a punycode.
-- `official.ts`: `isOfficialDomain` con coincidencia exacta y de subdominio. **Garantía BR-2**: un dominio oficial nunca es amenaza; `match` devuelve `null` para él.
-- `lookalike.ts`: variantes de un dominio (typosquatting, homoglifos, sufijos/prefijos y TLD alternos).
-- `match.ts`: dado un dominio, qué marca podría suplantar y con qué puntaje.
+- `normalize-domain.ts`: lowercases, strips scheme/`www.`/port/path and converts to punycode.
+- `official.ts`: `isOfficialDomain` with exact and subdomain matching. **Guarantee BR-2**: an official domain is never a threat; `match` returns `null` for it.
+- `lookalike.ts`: variants of a domain (typosquatting, homoglyphs, suffixes/prefixes and alternate TLDs).
+- `match.ts`: given a domain, which brand it might impersonate and with what score.
 
-Cada regla tiene su `*.unit.test.ts`. `isOfficialDomain` es el guardián que deben usar `ingestion`, `threats` y `distribution` antes de marcar o publicar un dominio.
+Each rule has its `*.unit.test.ts`. `isOfficialDomain` is the guard that `ingestion`, `threats` and `distribution` must use before flagging or publishing a domain.

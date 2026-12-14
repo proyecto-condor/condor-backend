@@ -1,9 +1,9 @@
 # `domain/ingestion`
 
-Reglas puras de ingesta de candidatos. Se prueban con objetos planos: sin base de datos, red ni reloj real.
+Pure rules for candidate ingestion. Tested with plain objects: no database, network or real clock.
 
-## Planeado
+## Planned
 
-- `candidate.ts`: deduplicación y ventana de re-evaluación (un dominio no entra dos veces seguidas).
+- `candidate.ts`: deduplication and re-evaluation window (a domain does not enter twice in a row).
 
-Cada regla tiene su `*.unit.test.ts`.
+Each rule has its `*.unit.test.ts`.

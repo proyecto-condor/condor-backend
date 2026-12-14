@@ -1,12 +1,12 @@
 # `src`
 
-| Carpeta | Qué va | Puede importar |
+| Folder | What goes in it | May import |
 |---|---|---|
-| [`app/`](app/) | Contextos del negocio: un folder por caso de uso (ruta HTTP o job). | `domain`, `lib`, sus propios `ports` |
-| [`domain/`](domain/) | Reglas puras del negocio, entidades y errores. | Nada del proyecto salvo `lib` |
-| [`infra/`](infra/) | Adaptadores: base de datos (stores), proveedores externos, eventos. | `domain` (tipos), `lib`, `config` |
-| [`lib/`](lib/) | Utilidades sin reglas de negocio ni dependencias del proyecto. | Nada del proyecto |
-| [`config/`](config/) | Variables de entorno validadas y constantes. | `lib` |
-| [`boot/`](boot/) | Puntos de entrada de cada proceso. | Todo |
+| [`app/`](app/) | Business contexts: one folder per use case (HTTP route or job). | `domain`, `lib`, its own `ports` |
+| [`domain/`](domain/) | Pure business rules, entities and errors. | Nothing from the project except `lib` |
+| [`infra/`](infra/) | Adapters: database (stores), external providers, events. | `domain` (types), `lib`, `config` |
+| [`lib/`](lib/) | Utilities with no business rules and no project dependencies. | Nothing from the project |
+| [`config/`](config/) | Validated environment variables and constants. | `lib` |
+| [`boot/`](boot/) | Entry points of each process. | Everything |
 
-Las dependencias apuntan hacia adentro: `infra → app → domain`. La regla la hace cumplir `dependency-cruiser`, no solo este README.
+Dependencies point inward: `infra → app → domain`. `dependency-cruiser` enforces the rule, not only this README.

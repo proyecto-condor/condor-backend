@@ -1,18 +1,18 @@
 # `providers/rdap`
 
-Consulta RDAP para decidir a quién denunciar: registrador, contacto de abuso e indicios de Cloudflare.
+RDAP lookup to decide who to report to: registrar, abuse contact and Cloudflare hints.
 
-- `index.ts`: adaptador real sobre RDAP (HTTP + JSON, sin SDK).
-- `fake.ts`: doble con resultado configurable para pruebas y desarrollo.
-- `docs/`: estas notas.
+- `index.ts`: real adapter over RDAP (HTTP + JSON, no SDK).
+- `fake.ts`: double with a configurable result for tests and development.
+- `docs/`: these notes.
 
-## Configuración
+## Configuration
 
-- `RDAP_BASE_URL`: base del servicio (por defecto `https://rdap.org/domain`).
+- `RDAP_BASE_URL`: service base (default `https://rdap.org/domain`).
 
-## Reglas
+## Rules
 
-- Un fallo, un timeout o un `4xx/5xx` devuelven `null`: la denuncia queda **en espera** y se reintenta; nunca se convierte en error definitivo.
-- De la respuesta solo se extraen datos públicos: nombre del registrador, correo de abuso y si la infraestructura es Cloudflare. No se guardan datos personales.
-- El hosting no siempre viene en RDAP; si no está, no se inventa.
-- Las pruebas usan `fake.ts`, nunca el servicio real.
+- A failure, a timeout or a `4xx/5xx` returns `null`: the report stays **on hold** and is retried; it is never turned into a final error.
+- Only public data is extracted from the response: registrar name, abuse email and whether the infrastructure is Cloudflare. No personal data is stored.
+- Hosting does not always come in RDAP; if it is not there, it is not invented.
+- Tests use `fake.ts`, never the real service.

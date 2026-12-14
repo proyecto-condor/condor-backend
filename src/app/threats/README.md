@@ -1,26 +1,26 @@
-# `app/threats` · Catálogo de amenazas
+# `app/threats` · Threat catalog
 
-La fuente de verdad: cada amenaza, su estado, evidencia e historia. Atiende las apelaciones de falsos positivos.
+The source of truth: each threat, its status, evidence and history. Handles false-positive appeals.
 
-## Casos planeados
+## Planned cases
 
-| Caso | Disparador | Qué hace |
+| Case | Trigger | What it does |
 |---|---|---|
-| `confirm` | job | Registra una amenaza confirmada por el analizador. |
-| `mark-down` | job | Marca que el sitio dejó de responder. |
-| `get` | público | Consulta pública de una amenaza. |
-| `list` | público | Búsqueda pública con filtros opcionales. |
-| `(appeals)/create` | público | Un dueño legítimo pide desbloquear su sitio. |
-| `(appeals)/resolve` | staff | Resuelve la apelación; un falso positivo sale de las listas de inmediato. |
+| `confirm` | job | Registers a threat confirmed by the analyzer. |
+| `mark-down` | job | Marks that the site stopped responding. |
+| `get` | public | Public lookup of a threat. |
+| `list` | public | Public search with optional filters. |
+| `(appeals)/create` | public | A legitimate owner asks to unblock their site. |
+| `(appeals)/resolve` | staff | Resolves the appeal; a false positive leaves the lists immediately. |
 
-## Depende de
+## Depends on
 
-- Reglas: [`domain/threats`](../../domain/threats/)
+- Rules: [`domain/threats`](../../domain/threats/)
 - Stores: `threat-store`, `appeal-store`
-- Proveedores: —
+- Providers: —
 
-Cada caso se crea con la forma descrita en [`app/README.md`](../README.md).
+Each case is created with the shape described in [`app/README.md`](../README.md).
 
-## Datos abiertos
+## Open data
 
-Los campos y estados del catálogo son los del esquema público de [`condor-datos`](https://github.com/proyecto-condor/condor-datos/blob/main/schema/threat.schema.json) (`reported`, `confirmed`, `down`, `false_positive`). Las apelaciones siguen el [ADR 0005 de condor-datos](https://github.com/proyecto-condor/condor-datos/tree/main/docs/adr).
+The catalog's fields and statuses are those of the public schema of [`condor-datos`](https://github.com/proyecto-condor/condor-datos/blob/main/schema/threat.schema.json) (`reported`, `confirmed`, `down`, `false_positive`). Appeals follow [ADR 0005 of condor-datos](https://github.com/proyecto-condor/condor-datos/tree/main/docs/adr).

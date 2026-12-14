@@ -1,7 +1,7 @@
 # `providers/nrd`
 
-Descarga de listas diarias de dominios recién registrados.
+Download of daily lists of newly registered domains.
 
-- `index.ts`: adaptador real.
-- `fake.ts`: doble para pruebas y desarrollo local.
-- `docs/`: notas del proveedor.
+- `index.ts`: real adapter.
+- `fake.ts`: double for tests and local development.
+- `docs/`: provider notes.

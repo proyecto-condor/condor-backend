@@ -1,5 +1,5 @@
 # `src/config`
 
-`getConfig()`: lee el entorno una vez, lo valida con Zod y devuelve un objeto tipado. Si falta algo obligatorio, el proceso no arranca.
+`getConfig()`: reads the environment once, validates it with Zod and returns a typed object. If anything required is missing, the process does not start.
 
-Los secretos (llave de firma, credenciales de proveedores) llegan del entorno del servidor. Nunca en código, docs, pruebas ni logs. `.env.example` solo trae nombres, nunca valores.
+Secrets (signing key, provider credentials) come from the server's environment. Never in code, docs, tests or logs. `.env.example` only has names, never values.

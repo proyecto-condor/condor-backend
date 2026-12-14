@@ -1,7 +1,7 @@
 # `providers/urlhaus`
 
-Feed público de URLs que distribuyen malware.
+Public feed of URLs that distribute malware.
 
-- `index.ts`: adaptador real.
-- `fake.ts`: doble para pruebas y desarrollo local.
-- `docs/`: notas del proveedor.
+- `index.ts`: real adapter.
+- `fake.ts`: double for tests and local development.
+- `docs/`: provider notes.

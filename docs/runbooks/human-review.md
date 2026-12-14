@@ -1,6 +1,6 @@
 # Human review
 
-When to confirm that a site is phishing or malware. Requirements: AN-4, TH-1 ([spec](../specs/0001-backend-primer-alcance.md)), [ADR 0005](../adr/0005-revision-humana-en-el-primer-alcance.md).
+When to confirm that a site is phishing or malware. Requirements: AN-4, TH-1 ([spec](../specs/0001-backend-first-scope.md)), [ADR 0005](../adr/0005-human-review-in-first-scope.md).
 
 Nothing is listed or reported until a person confirms it. A false positive is the worst bug: **when in doubt, don't confirm.**
 

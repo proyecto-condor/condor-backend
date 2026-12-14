@@ -59,20 +59,20 @@ export function planDestinations(input: PlanDestinationsInput): Destination[] {
   if (rdap !== null) {
     const hosting = (rdap.hosting ?? '').toLowerCase();
     if (rdap.isCloudflare || hosting.includes('cloudflare')) {
-      add({ kind: 'cloudflare', address: null, reason: 'el sitio está detrás de Cloudflare' });
+      add({ kind: 'cloudflare', address: null, reason: 'the site is behind Cloudflare' });
     }
     if (rdap.registrarAbuseContact !== null) {
       add({
         kind: 'registrar',
         address: rdap.registrarAbuseContact,
-        reason: 'contacto de abuso del registrador (RDAP)',
+        reason: 'registrar abuse contact (RDAP)',
       });
     }
     if (rdap.hostingAbuseContact !== null) {
       add({
         kind: 'hosting',
         address: rdap.hostingAbuseContact,
-        reason: 'contacto de abuso del hosting (RDAP)',
+        reason: 'hosting abuse contact (RDAP)',
       });
     }
   }
@@ -82,7 +82,7 @@ export function planDestinations(input: PlanDestinationsInput): Destination[] {
     add({
       kind: 'authority',
       address: authority,
-      reason: `autoridad competente para ${threat.country}`,
+      reason: `competent authority for ${threat.country}`,
     });
   }
 

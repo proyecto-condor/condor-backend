@@ -1,7 +1,7 @@
 # `providers/github-export`
 
-Publica los exportes en el repositorio `condor-datos`.
+Publishes the exports to the `condor-datos` repository.
 
-- `index.ts`: adaptador real.
-- `fake.ts`: doble para pruebas y desarrollo local.
-- `docs/`: notas del proveedor.
+- `index.ts`: real adapter.
+- `fake.ts`: double for tests and local development.
+- `docs/`: provider notes.

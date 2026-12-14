@@ -1,3 +1,3 @@
 # `infra/db/migrations`
 
-`AAAAMMDDHHMMSS_descripcion.sql` con secciones `-- migrate:up` / `-- migrate:down` (dbmate). Deben aplicarse en una base vacía de principio a fin.
+`YYYYMMDDHHMMSS_description.sql` with `-- migrate:up` / `-- migrate:down` sections (dbmate). They must apply from start to finish on an empty database.

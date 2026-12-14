@@ -1,7 +1,7 @@
 # `providers/signer`
 
-Firma Ed25519 de las listas. La llave privada vive fuera del repositorio y del servidor de la API.
+Ed25519 signing of the lists. The private key lives outside the repository and the API server.
 
-- `index.ts`: adaptador real.
-- `fake.ts`: doble para pruebas y desarrollo local.
-- `docs/`: notas del proveedor.
+- `index.ts`: real adapter.
+- `fake.ts`: double for tests and local development.
+- `docs/`: provider notes.

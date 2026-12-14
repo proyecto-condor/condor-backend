@@ -1,9 +1,9 @@
 # `domain/threats`
 
-Reglas puras de catálogo de amenazas. Se prueban con objetos planos: sin base de datos, red ni reloj real.
+Pure rules for the threat catalog. Tested with plain objects: no database, network or real clock.
 
-## Planeado
+## Planned
 
-- `lifecycle.ts`: estados `suspected → confirmed → down | false_positive` y transiciones válidas.
+- `lifecycle.ts`: states `suspected → confirmed → down | false_positive` and valid transitions.
 
-Cada regla tiene su `*.unit.test.ts`.
+Each rule has its `*.unit.test.ts`.

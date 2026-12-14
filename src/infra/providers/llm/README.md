@@ -1,7 +1,7 @@
 # `providers/llm`
 
-Modelo de lenguaje para clasificar sitios. Proveedor intercambiable.
+Language model to classify sites. Interchangeable provider.
 
-- `index.ts`: adaptador real.
-- `fake.ts`: doble para pruebas y desarrollo local.
-- `docs/`: notas del proveedor.
+- `index.ts`: real adapter.
+- `fake.ts`: double for tests and local development.
+- `docs/`: provider notes.

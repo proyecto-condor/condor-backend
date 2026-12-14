@@ -1,21 +1,21 @@
-# `app/analysis` · Analizador IA
+# `app/analysis` · AI analyzer
 
-Decide, con evidencia, si un candidato es phishing, malware o legítimo. Lo que no es claro va a revisión humana.
+Decides, with evidence, whether a candidate is phishing, malware or legitimate. Anything unclear goes to human review.
 
-## Casos planeados
+## Planned cases
 
-| Caso | Disparador | Qué hace |
+| Case | Trigger | What it does |
 |---|---|---|
-| `inspect` | job | Visita el sitio en el sandbox y guarda la evidencia (captura, HTML, redirecciones, formularios, certificado, RDAP). |
-| `classify` | job | Combina señales + LLM y produce un veredicto con confianza y explicación. |
-| `(review)/list` | staff | Cola de revisión humana. |
-| `(review)/decide` | staff | Un revisor confirma o descarta. |
-| `reevaluate` | job | Re-visita dominios que estaban dormidos. |
+| `inspect` | job | Visits the site in the sandbox and stores the evidence (screenshot, HTML, redirects, forms, certificate, RDAP). |
+| `classify` | job | Combines signals + LLM and produces a verdict with confidence and explanation. |
+| `(review)/list` | staff | Human review queue. |
+| `(review)/decide` | staff | A reviewer confirms or discards. |
+| `reevaluate` | job | Re-visits domains that were dormant. |
 
-## Depende de
+## Depends on
 
-- Reglas: [`domain/analysis`](../../domain/analysis/)
+- Rules: [`domain/analysis`](../../domain/analysis/)
 - Stores: `inspection-store`, `review-store`
-- Proveedores: [`browser-sandbox`](../../infra/providers/browser-sandbox/), [`llm`](../../infra/providers/llm/), [`evidence-storage`](../../infra/providers/evidence-storage/), [`rdap`](../../infra/providers/rdap/)
+- Providers: [`browser-sandbox`](../../infra/providers/browser-sandbox/), [`llm`](../../infra/providers/llm/), [`evidence-storage`](../../infra/providers/evidence-storage/), [`rdap`](../../infra/providers/rdap/)
 
-Cada caso se crea con la forma descrita en [`app/README.md`](../README.md).
+Each case is created with the shape described in [`app/README.md`](../README.md).

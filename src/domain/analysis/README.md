@@ -1,10 +1,10 @@
 # `domain/analysis`
 
-Reglas puras de analizador ia. Se prueban con objetos planos: sin base de datos, red ni reloj real.
+Pure rules for the AI analyzer. Tested with plain objects: no database, network or real clock.
 
-## Planeado
+## Planned
 
-- `verdict.ts`: umbrales (alta → confirma, media → revisión, baja → descarta) y regla de "ninguna denuncia sin revisión humana" en el primer alcance.
-- `signals.ts`: señales objetivas (edad del dominio, formularios de credenciales/OTP/tarjeta, parecido con la marca, descargas `.apk`/`.exe`).
+- `verdict.ts`: thresholds (high → confirm, medium → review, low → discard) and the "no report without human review" rule in the first scope.
+- `signals.ts`: objective signals (domain age, credential/OTP/card forms, brand similarity, `.apk`/`.exe` downloads).
 
-Cada regla tiene su `*.unit.test.ts`.
+Each rule has its `*.unit.test.ts`.
