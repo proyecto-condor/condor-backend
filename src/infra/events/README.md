@@ -1,5 +1,7 @@
 # `infra/events`
 
-- El evento se guarda en la tabla `outbox` en la misma transacción que el cambio que lo origina.
-- El worker lo despacha a los suscriptores y lo marca como entregado.
-- Si un suscriptor falla, se reintenta con espera creciente. Así no se pierden eventos si el proceso cae.
+**Status (2026-12-13): not built yet.** Planned design:
+
+- The event is stored in the `outbox` table in the same transaction as the change that causes it.
+- The worker dispatches it to subscribers and marks it delivered.
+- If a subscriber fails, it is retried with growing backoff. No event is lost if the process dies.

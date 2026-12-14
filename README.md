@@ -7,53 +7,103 @@
 
 <p align="center">
   <b>Un mundo sin fraude.</b><br>
-  Protección invisible y gratuita contra el phishing y el malware,<br>
-  para quienes nadie más protege.
+  Invisible, free protection against phishing and malware,<br>
+  for the people nobody else protects.
 </p>
 
 <p align="center">
-  <img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-E4484A?style=flat-square">
-  <img alt="Estado: en diseño" src="https://img.shields.io/badge/estado-en%20dise%C3%B1o-2B2B2E?style=flat-square">
-  <img alt="Colombia y Ecuador" src="https://img.shields.io/badge/inicio-Colombia%20%C2%B7%20Ecuador-F59792?style=flat-square">
-  <img alt="Hecho en Rust" src="https://img.shields.io/badge/hecho%20en-Rust-18181A?style=flat-square&logo=rust">
-  <img alt="PRs bienvenidos" src="https://img.shields.io/badge/PRs-bienvenidos-2EA043?style=flat-square">
+  <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-E4484A?style=flat-square">
+  <img alt="Status: early build" src="https://img.shields.io/badge/status-early%20build-2B2B2E?style=flat-square">
+  <img alt="Colombia and Ecuador" src="https://img.shields.io/badge/starting%20in-Colombia%20%C2%B7%20Ecuador-F59792?style=flat-square">
+  <img alt="Built with TypeScript" src="https://img.shields.io/badge/built%20with-TypeScript-18181A?style=flat-square&logo=typescript">
+  <img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-2EA043?style=flat-square">
 </p>
 
 <p align="center">
-  <a href="#por-que">Por qué</a> ·
-  <a href="#como-funciona">Cómo funciona</a> ·
-  <a href="#ecosistema">Ecosistema</a> ·
-  <a href="#hoja-de-ruta">Hoja de ruta</a> ·
-  <a href="#sumate">Súmate</a>
+  <a href="#project-status">Project status</a> ·
+  <a href="#why">Why</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#ecosystem">Ecosystem</a> ·
+  <a href="#roadmap">Roadmap</a> ·
+  <a href="#join-in">Join in</a>
 </p>
 
 ---
 
-> [!NOTE]
-> **Estamos en la etapa de diseño.** Todavía no hay código: estamos escribiendo la especificación y organizando el trabajo. Es el mejor momento para llegar.
+## Project status
 
-## ⚙️ Este repositorio: `condor-backend`
+**As of 2026-12-13:** Proyecto Cóndor is in an early build: the open threat data has public releases, while the apps, the site and the desktop client are still under construction and have no releases. `condor-backend` is partly built: the `brands`, `reporting` and `subscriptions` contexts exist as tested use cases with fake providers, but there is no running service yet (no HTTP routes, database connection, process entry points or CI workflow).
 
-El cerebro de Cóndor: detecta, analiza, distribuye y denuncia.
+**Works today** (verified on `main` on 2026-12-13: `pnpm test` passes 178 tests in 32 files; `pnpm typecheck`, `pnpm lint` and `pnpm lint:deps` pass):
+
+- Brand matching: lookalike and typosquatting rules, and a guarantee that official domains are never flagged ([`domain/brands`](src/domain/brands/), [`app/brands`](src/app/brands/)).
+- A seed of 66 brands (43 Colombia, 23 Ecuador; 44 with sourced official domains), generated from `condor-datos` with `pnpm brands:sync` ([`config/brands`](config/brands/)).
+- Abuse reporting use cases `plan`, `send` and `track`, with RDAP, SMTP, Google Safe Browsing, Cloudflare and reachability providers, each with a fake ([`app/reporting`](src/app/reporting/)).
+- Brand subscriptions: `create`, `verify`, `delete`, `notify` and a public per-brand `feed`, with signed webhooks ([`app/subscriptions`](src/app/subscriptions/)).
+- Simulated phishing fixture sites on reserved `.test` domains ([`tests/fixtures`](tests/fixtures/)).
+- Runbooks for [human review](docs/runbooks/human-review.md) and [appeals](docs/runbooks/appeals.md).
+- Layer rules enforced by `dependency-cruiser` ([`.dependency-cruiser.cjs`](.dependency-cruiser.cjs)).
+
+**In progress** (open issues; the merged work covers only part of each, see the context READMEs):
+
+- [#10 `reporting`](https://github.com/proyecto-condor/condor-backend/issues/10), [#11 `subscriptions`](https://github.com/proyecto-condor/condor-backend/issues/11), [#4 `brands`](https://github.com/proyecto-condor/condor-backend/issues/4) and [#5 brand seed](https://github.com/proyecto-condor/condor-backend/issues/5): use cases merged; HTTP routes, scheduling, staff cases and the real wiring are still pending.
+- [#13 end-to-end tests](https://github.com/proyecto-condor/condor-backend/issues/13): the fixture sites are merged; `tests/flows` is still empty.
+- [#2 skeleton](https://github.com/proyecto-condor/condor-backend/issues/2): boot, HTTP, database and outbox are not built yet; there is no CI workflow in this repo.
+- Open [security items](docs/to_solve_security.md) and [ADR 0009](docs/adr/0009-send-email-with-resend.md) (Resend for email, proposed).
+
+**Not started / next:**
+
+- [#6 `ingestion`](https://github.com/proyecto-condor/condor-backend/issues/6) (CT logs, new domains, malware feeds).
+- [#7 `analysis`](https://github.com/proyecto-condor/condor-backend/issues/7) (sandbox, LLM classification, human review queue).
+- [#8 `threats`](https://github.com/proyecto-condor/condor-backend/issues/8) (lifecycle and appeals).
+- [#9 `distribution`](https://github.com/proyecto-condor/condor-backend/issues/9) (signed lists, deltas, anonymous signals).
+- [#12 `open-data`](https://github.com/proyecto-condor/condor-backend/issues/12) (daily export to `condor-datos`).
+- [#3 infrastructure](https://github.com/proyecto-condor/condor-backend/issues/3) (docker compose, isolated sandbox, backups).
+
+**Try it today:** the backend is not runnable as a service yet. You can run its checks:
+
+```sh
+pnpm install
+pnpm test        # unit tests, all providers fake
+pnpm typecheck
+pnpm lint && pnpm lint:deps
+pnpm brands:sync # needs a checkout of condor-datos next to this repo
+```
+
+Requires Node 22 or newer and pnpm.
+
+| Repo | Status as of 2026-12-13 |
+|---|---|
+| [`condor-datos`](https://github.com/proyecto-condor/condor-datos) | Released: [v0.2.0](https://github.com/proyecto-condor/condor-datos/releases/tag/v0.2.0) lists 368 phishing sites in Colombia and Ecuador. No open issues. |
+| [`condor-backend`](https://github.com/proyecto-condor/condor-backend) | This repo: use cases and tests for brands, reporting and subscriptions; no running service or release. |
+| [`condor-apps`](https://github.com/proyecto-condor/condor-apps) | Rust workspace with domain matching, DNS query parsing and a block-signal engine, with Rust CI; Android and iOS apps are open issues ([#5](https://github.com/proyecto-condor/condor-apps/issues/5), [#8](https://github.com/proyecto-condor/condor-apps/issues/8)). No release. |
+| [`condor-web`](https://github.com/proyecto-condor/condor-web) | Site under construction: guides, security headers and a downloads page merged; search, report and company pages are open issues. No release. |
+| [`condor-desktop`](https://github.com/proyecto-condor/condor-desktop) | Early: only the initial docs are merged; resolver, service, block page and installer are open issues ([#2](https://github.com/proyecto-condor/condor-desktop/issues/2) to [#5](https://github.com/proyecto-condor/condor-desktop/issues/5)). No release. |
+
+---
+
+## This repository: `condor-backend`
+
+The brain of Cóndor: it detects, analyzes, distributes and reports.
 
 ```mermaid
 flowchart TB
-    subgraph IN["Adaptadores de entrada"]
-        I1["Registros de dominios<br/>y certificados"]
-        I2["Reportes anónimos<br/>de las apps"]
-        I3["Reportes de la comunidad"]
+    subgraph IN["Input adapters"]
+        I1["Domain and certificate<br/>registries"]
+        I2["Anonymous reports<br/>from the apps"]
+        I3["Community reports"]
     end
-    subgraph Dominio["🧠 Núcleo (hexagonal)"]
-        D1[Ingesta]
-        D2[Análisis]
-        D3[Lista de amenazas]
-        D4[Denuncias]
+    subgraph Domain["Core (hexagonal)"]
+        D1[Ingestion]
+        D2[Analysis]
+        D3[Threat list]
+        D4[Reporting]
     end
-    subgraph OUT["Adaptadores de salida"]
-        O1["API de listas<br/>para las apps"]
-        O2["Notificaciones a marcas<br/>y suscriptores"]
-        O3["Cloudflare · Google<br/>Fiscalía"]
-        O4["Datos abiertos"]
+    subgraph OUT["Output adapters"]
+        O1["List API<br/>for the apps"]
+        O2["Notifications to brands<br/>and subscribers"]
+        O3["Cloudflare · Google<br/>Prosecutors"]
+        O4["Open data"]
     end
     I1 & I2 & I3 --> D1 --> D2 --> D3
     D3 --> D4
@@ -61,149 +111,151 @@ flowchart TB
     D4 --> O2 & O3
 ```
 
-| Módulo | Responsabilidad |
+| Module | Responsibility |
 |---|---|
-| **Ingesta** | Encuentra dominios recién registrados que suplantan marcas y recibe reportes. |
-| **Analizador IA** | Visita cada sitio sospechoso en un entorno aislado y decide, con evidencia, si es fraude o malware. |
-| **Lista de amenazas** | Mantiene la base y la entrega a las apps en actualizaciones pequeñas y firmadas. |
-| **Denuncias** | Notifica a marcas, proveedores y autoridades, y gestiona la suscripción pública de empresas. |
-| **Datos abiertos** | Publica la base con fuente y evidencia para que cualquiera la use. |
+| **Ingestion** | Finds newly registered domains that impersonate brands and receives reports. |
+| **AI analyzer** | Visits each suspicious site in an isolated environment and decides, with evidence, whether it is fraud or malware. |
+| **Threat list** | Keeps the database and delivers it to the apps in small, signed updates. |
+| **Reporting** | Notifies brands, providers and authorities, and manages public company subscriptions. |
+| **Open data** | Publishes the database with source and evidence for anyone to use. |
 
-**Arquitectura hexagonal:** el núcleo no sabe de bases de datos, HTTP ni proveedores; todo lo externo entra y sale por puertos. Así cada pieza se prueba sola y se cambia sin romper el resto.
+**Hexagonal architecture:** the core knows nothing about databases, HTTP or providers; everything external goes in and out through ports. Each piece is tested alone and swapped without breaking the rest.
 
-📚 **Documentación:** [arquitectura](docs/architecture.md) · [spec del primer alcance](docs/specs/) · [decisiones (ADR)](docs/adr/) · [reglas de código](CLAUDE.md)
+**Documentation:** [architecture](docs/architecture.md) · [first-scope spec](docs/specs/) · [decisions (ADR)](docs/adr/) · [code rules](CLAUDE.md)
 
-<a id="por-que"></a>
+<a id="why"></a>
 
-## 🦅 Por qué existe
+## Why it exists
 
-Atacar nunca había sido tan barato.
+Attacking has never been this cheap.
 
-Hoy, una herramienta de código abierto con un modelo de lenguaje recibe una URL y encuentra sola cómo vulnerarla. Clonar la página de un banco toma minutos. Registrar un dominio falso del acueducto, de la empresa de energía o de una billetera digital cuesta menos que un almuerzo, y ese mismo día ya está llegando por WhatsApp.
+Today, an open-source tool with a language model takes a URL and finds on its own how to break in. Cloning a bank's page takes minutes. Registering a fake domain for the water utility, the power company or a digital wallet costs less than a lunch, and the same day it is already reaching people over WhatsApp.
 
-Antes, el tiempo, el esfuerzo y el dinero que exigía un ataque no compensaban. **Con la IA, la cuenta siempre le da al delincuente.**
+Before, the time, effort and money an attack required did not pay off. **With AI, the math always favors the criminal.**
 
-Las empresas tienen equipos de seguridad, firewalls y pólizas. Tu mamá no. Tu abuelo, el tendero de la esquina y el joven que compra su primer celular tampoco. Ellos son el blanco más fácil, y son a quienes queremos proteger.
+Companies have security teams, firewalls and insurance. Your mom does not. Neither do your grandfather, the corner shopkeeper or the young person buying their first phone. They are the easiest target, and they are who we want to protect.
 
-**Proyecto Cóndor es eso: un grupo de personas que quiere reducir el fraude.**
+**Proyecto Cóndor is that: a group of people who want to reduce fraud.**
 
 <p align="center">
-  <i>El cóndor andino es el ave nacional de Colombia y Ecuador.<br>Vuela alto, ve lejos y cuida su territorio.</i>
+  <i>The Andean condor is the national bird of Colombia and Ecuador.<br>It flies high, sees far and looks after its territory.</i>
 </p>
 
-<a id="como-funciona"></a>
+<a id="how-it-works"></a>
 
-## ✨ Cómo funciona
+## How it works
 
-Cóndor actúa en dos frentes al mismo tiempo.
+Cóndor acts on two fronts at once.
 
 ```mermaid
 flowchart LR
-    A["🌐 Dominios nuevos<br/>y reportes"] --> B["📥 Ingesta"]
-    B --> C["🧠 Analizador IA"]
-    C --> D[("🗂️ Base abierta<br/>de amenazas")]
-    D --> E["📱💻 Apps Cóndor<br/>Android · iOS · PC"]
-    D --> F["📣 Denuncias automáticas<br/>marcas · Cloudflare · Google · Fiscalía"]
-    E -. "dominio bloqueado<br/>(anónimo)" .-> B
+    A["New domains<br/>and reports"] --> B["Ingestion"]
+    B --> C["AI analyzer"]
+    C --> D[("Open threat<br/>database")]
+    D --> E["Cóndor apps<br/>Android · iOS · PC"]
+    D --> F["Automatic reports<br/>brands · Cloudflare · Google · prosecutors"]
+    E -. "blocked domain<br/>(anonymous)" .-> B
 ```
 
-| 🛡️ **Escudo directo** | 📣 **Efecto indirecto** |
+| **Direct shield** | **Indirect effect** |
 |---|---|
-| Una app gratuita para Android, iOS y computador que corre en segundo plano. | Cada amenaza detectada se denuncia sola. |
-| Bloquea páginas de phishing antes de que carguen. | Se avisa a la marca suplantada. |
-| Bloquea descargas de virus, troyanos e instaladores falsos. | Se reporta a proveedores como Cloudflare y Google para que la bloqueen a nivel de DNS y navegador. |
-| No pide nada. No muestra nada. Solo funciona. | Se envía una denuncia formal a la Fiscalía. |
+| A free app for Android, iOS and desktop that runs in the background. | Every detected threat is reported automatically. |
+| Blocks phishing pages before they load. | The impersonated brand is notified. |
+| Blocks downloads of viruses, trojans and fake installers. | It is reported to providers such as Cloudflare and Google so they block it at DNS and browser level. |
+| Asks for nothing. Shows nothing. It just works. | A formal complaint is sent to the prosecutor's office. |
 
-**No necesitamos millones de usuarios.** Con que unos pocos tengan Cóndor instalado, cada sitio que les bloqueamos se denuncia y termina cayendo para todos, tengan o no la app.
+**We do not need millions of users.** With only a few people running Cóndor, every site we block for them is reported and ends up going down for everyone, with or without the app.
 
-## 💎 Principios
+## Principles
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>👻 Invisible</h3>
-      Se instala y se olvida. Sin botones, sin paneles, sin alertas que asusten. La mejor protección es la que no tienes que entender.
+      <h3>Invisible</h3>
+      Install it and forget it. No buttons, no panels, no scary alerts. The best protection is the one you do not have to understand.
     </td>
     <td width="50%" valign="top">
-      <h3>🎁 Gratis, para siempre</h3>
-      Sin suscripciones, sin versión "premium", sin anuncios. Nadie gana dinero con esto.
+      <h3>Free, forever</h3>
+      No subscriptions, no "premium" version, no ads. Nobody makes money from this.
     </td>
   </tr>
   <tr>
     <td valign="top">
-      <h3>🔒 Tu navegación es tuya</h3>
-      La verificación ocurre en tu dispositivo. Tu historial nunca sale de él; solo se reporta, de forma anónima, el dominio malicioso que se bloqueó.
+      <h3>Your browsing is yours</h3>
+      Checking happens on your device. Your history never leaves it; only the blocked malicious domain is reported, anonymously.
     </td>
     <td valign="top">
-      <h3>📖 Datos abiertos</h3>
-      Cada dominio bloqueado tiene fuente y evidencia públicas. Cualquier proveedor de internet, banco o empresa puede usar la base para proteger a los suyos.
+      <h3>Open data</h3>
+      Every blocked domain has a public source and evidence. Any internet provider, bank or company can use the database to protect their own people.
     </td>
   </tr>
   <tr>
     <td valign="top">
-      <h3>🪶 Liviano</h3>
-      Hecho en Rust para cuidar la batería, la memoria y los datos. Pensado para el celular de gama baja, no para el último modelo.
+      <h3>Lightweight</h3>
+      Built in Rust on the device to save battery, memory and data. Designed for the low-end phone, not the latest model.
     </td>
     <td valign="top">
-      <h3>🎯 Enfocado</h3>
-      Phishing y malware. Nada más. Hacer una cosa y hacerla muy bien.
+      <h3>Focused</h3>
+      Phishing and malware. Nothing else. Do one thing and do it very well.
     </td>
   </tr>
 </table>
 
-## 🎯 Alcance
+## Scope
 
-| ✅ Sí hacemos | ❌ No hacemos (por ahora) |
+| We do | We do not do (for now) |
 |---|---|
-| Bloquear sitios de phishing | Verificar noticias o combatir desinformación |
-| Bloquear URLs que descargan virus, troyanos o APKs falsas | Ser un antivirus completo |
-| Denunciar automáticamente cada amenaza | Control parental o bloqueo de anuncios |
-| Publicar la base de amenazas, abierta y con evidencia | Vender datos, suscripciones o publicidad |
-| Empezar por 🇨🇴 Colombia y 🇪🇨 Ecuador | Pedirle al usuario que haga algo |
+| Block phishing sites | Fact-check news or fight disinformation |
+| Block URLs that download viruses, trojans or fake APKs | Be a full antivirus |
+| Report every threat automatically | Parental control or ad blocking |
+| Publish the threat database, open and with evidence | Sell data, subscriptions or ads |
+| Start in Colombia and Ecuador | Ask the user to do anything |
 
-<a id="ecosistema"></a>
+<a id="ecosystem"></a>
 
-## 🧩 El ecosistema
+## The ecosystem
 
-| Repositorio | Qué contiene | |
+| Repository | What it holds | |
 |---|---|---|
-| [`condor-apps`](https://github.com/proyecto-condor/condor-apps) | Apps móviles para Android e iOS |  |
-| [`condor-desktop`](https://github.com/proyecto-condor/condor-desktop) | App de escritorio para Windows, macOS y Linux |  |
-| [`condor-web`](https://github.com/proyecto-condor/condor-web) | Sitio web: descargas, buscador de sitios fraudulentos, reportes y empresas |  |
-| [`condor-backend`](https://github.com/proyecto-condor/condor-backend) | Ingesta, analizador IA, API y sistema de denuncias | 📍 **estás aquí** |
-| [`condor-datos`](https://github.com/proyecto-condor/condor-datos) | La base abierta de amenazas: cada sitio con empresa, fecha y fuente |  |
+| [`condor-apps`](https://github.com/proyecto-condor/condor-apps) | Mobile apps for Android and iOS | |
+| [`condor-desktop`](https://github.com/proyecto-condor/condor-desktop) | Desktop app for Windows, macOS and Linux | |
+| [`condor-web`](https://github.com/proyecto-condor/condor-web) | Website: downloads, fraudulent site search, reports and companies | |
+| [`condor-backend`](https://github.com/proyecto-condor/condor-backend) | Ingestion, AI analyzer, API and reporting system | **you are here** |
+| [`condor-datos`](https://github.com/proyecto-condor/condor-datos) | The open threat database: every site with brand, date and source | |
 
-<a id="hoja-de-ruta"></a>
+<a id="roadmap"></a>
 
-## 🗺️ Hoja de ruta
+## Roadmap
 
-- [ ] **Etapa 0 · Cimientos.** Especificación técnica, organización en GitHub, repositorios, reglas e issues asignados.
-- [ ] **Etapa 1 · Ingesta.** Detectar dominios recién registrados que suplantan marcas y guardarlos en un repositorio central.
-- [ ] **Etapa 2 · Analizador IA.** Visitar cada sitio sospechoso y decidir, con evidencia, si es fraude o malware.
-- [ ] **Etapa 3 · Escudo.** Apps para Android, iOS y computador que bloquean en segundo plano, y un sitio para descargarlas y consultar enlaces.
-- [ ] **Etapa 4 · Denuncias.** Reportes automáticos a marcas, proveedores y autoridades, y una suscripción pública para que cualquier empresa reciba las alertas de su marca.
-- [ ] **Etapa 5 · Aliados.** Empresas, proveedores de internet y entidades que integran la base abierta.
+Stages as of 2026-12-13. A box is checked only when it is finished and verifiable; "partial" lines say what exists.
 
-<a id="sumate"></a>
+- [ ] **Stage 0 · Foundations.** Technical spec, GitHub organization, repositories, rules and assigned issues. *Partial: spec, ADRs, rules and issues exist; the backend skeleton (boot, HTTP, database, CI) is not built ([#2](https://github.com/proyecto-condor/condor-backend/issues/2)).*
+- [ ] **Stage 1 · Ingestion.** Detect newly registered domains that impersonate brands and store them in a central repository. *Partial: brand matching and the brand seed exist; no ingestion yet ([#6](https://github.com/proyecto-condor/condor-backend/issues/6)).*
+- [ ] **Stage 2 · AI analyzer.** Visit each suspicious site and decide, with evidence, whether it is fraud or malware. *Not started ([#7](https://github.com/proyecto-condor/condor-backend/issues/7)).*
+- [ ] **Stage 3 · Shield.** Apps for Android, iOS and desktop that block in the background, and a site to download them and check links. *Partial: shared Rust core in [`condor-apps`](https://github.com/proyecto-condor/condor-apps) and the site in [`condor-web`](https://github.com/proyecto-condor/condor-web) are being built; no app release. Signed lists are not built ([#9](https://github.com/proyecto-condor/condor-backend/issues/9)).*
+- [ ] **Stage 4 · Reporting.** Automatic reports to brands, providers and authorities, and a public subscription so any company receives its brand's alerts. *Partial: reporting and subscription use cases are merged with fake providers; no routes or scheduling yet ([#10](https://github.com/proyecto-condor/condor-backend/issues/10), [#11](https://github.com/proyecto-condor/condor-backend/issues/11)).*
+- [ ] **Stage 5 · Allies.** Companies, internet providers and institutions that integrate the open database. *Not started. The open data itself is published in [`condor-datos`](https://github.com/proyecto-condor/condor-datos).*
 
-## 🙌 Súmate
+<a id="join-in"></a>
 
-- **🧑‍💻 Programa.** Toma un issue con la etiqueta `bienvenida` y lee las [reglas del proyecto](CONTRIBUTING.md).
-- **🔎 Reporta un sitio falso.** Abre un issue en [`condor-datos`](https://github.com/proyecto-condor/condor-datos/issues/new/choose) con la URL desactivada: `hxxps://sitio-falso[.]com`.
-- **🏢 ¿Tu empresa es suplantada?** Pronto podrás suscribirte para recibir las alertas de tu marca. Mientras tanto, abre un issue y te contactamos.
-- **📢 Difunde.** Cuéntale a alguien. La próxima víctima puede ser de tu familia.
+## Join in
 
-## 🔐 Seguridad
+- **Code.** Pick an issue labeled `bienvenida` and read the [project rules](CONTRIBUTING.md) (in Spanish).
+- **Report a fake site.** Open an issue in [`condor-datos`](https://github.com/proyecto-condor/condor-datos/issues/new/choose) with the defanged URL: `hxxps://sitio-falso[.]com`.
+- **Is your company impersonated?** You will soon be able to subscribe to your brand's alerts. Meanwhile, open an issue and we will contact you.
+- **Spread the word.** Tell someone. The next victim may be in your family.
 
-¿Encontraste una vulnerabilidad? No abras un issue público: sigue nuestra [política de seguridad](SECURITY.md).
+## Security
 
-## 📄 Licencia
+Found a vulnerability? Do not open a public issue: follow our [security policy](SECURITY.md).
 
-[MIT](LICENSE). Úsalo, mejóralo y compártelo.
+## License
+
+[MIT](LICENSE). Use it, improve it and share it.
 
 ---
 
 <p align="center">
   <img src=".github/assets/logo.svg" width="96" alt="Cóndor"><br>
-  <sub>Hecho en los Andes por personas que creen en <b>un mundo sin fraude</b>.</sub>
+  <sub>Made in the Andes by people who believe in <b>un mundo sin fraude</b>.</sub>
 </p>

@@ -1,19 +1,19 @@
 # `config/brands`
 
-Semilla de marcas vigiladas: un `<marca>.yaml` por marca con dominios oficiales, palabras clave y contacto público de seguridad. Solo información pública, con la fuente de cada dominio oficial.
+Seed of watched brands: one `<brand>.yaml` per brand with official domains, keywords and a public security contact. Public information only, with the source of each official domain.
 
-Los identificadores de marca (`slug`) y dominios oficiales son los mismos de [`condor-datos/brands`](https://github.com/proyecto-condor/condor-datos/tree/main/brands). Una marca nueva se crea primero allá.
+Brand identifiers (`slug`) and official domains are the same as in [`condor-datos/brands`](https://github.com/proyecto-condor/condor-datos/tree/main/brands). A new brand is created there first.
 
-## Generación
+## Generation
 
-Los archivos se generan desde `condor-datos` para no duplicar la fuente de verdad:
+The files are generated from `condor-datos` so the source of truth is not duplicated:
 
 ```sh
 pnpm brands:sync
 ```
 
-El script lee `../condor-datos/brands/*.yaml`, añade las palabras clave derivadas del nombre y el `slug` (sin palabras genéricas como «banco» o «colombia», que atribuirían dominios ajenos a una marca), valida cada marca y escribe `config/brands/<slug>.yaml` de forma determinista. Después se corren `pnpm lint && pnpm typecheck && pnpm test`.
+The script reads `../condor-datos/brands/*.yaml`, adds keywords derived from the name and the `slug` (without generic words such as "banco" or "colombia", which would attribute unrelated domains to a brand), validates each brand and writes `config/brands/<slug>.yaml` deterministically. Afterwards run `pnpm lint && pnpm typecheck && pnpm test`.
 
-Cada marca con `official_domains` debe declarar al menos una fuente pública en `official_domains_sources`. Si todavía no hay una fuente, `official_domains` queda vacío: nunca se inventa un dominio.
+Every brand with `official_domains` must declare at least one public source in `official_domains_sources`. If there is no source yet, `official_domains` stays empty: a domain is never invented.
 
-Las 43 marcas de Colombia tienen dominios oficiales verificados. Las de Ecuador quedan con `official_domains: []` hasta su fase; se completan con la misma regla de fuente pública.
+As of 2026-12-13 there are 66 brands: 43 from Colombia and 23 from Ecuador. 44 have sourced official domains (all 43 Colombian ones plus Fybeca from Ecuador); the other 22 Ecuador brands have `official_domains: []` until their phase and are completed with the same public-source rule.

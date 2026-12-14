@@ -1,10 +1,12 @@
 # `infra/db`
 
-PostgreSQL sin ORM.
+PostgreSQL without an ORM.
 
-| Carpeta | Qué va |
+| Folder | What goes here |
 |---|---|
-| [`stores/`](stores/) | `createXStore(db)`: un store por tabla o agregado. Devuelve objetos planos de `domain/entities`. |
-| [`migrations/`](migrations/) | Migraciones SQL (dbmate), una por cambio. Nunca se edita una ya aplicada. |
+| [`stores/`](stores/) | `createXStore(db)`: one store per table or aggregate. Returns plain objects from `domain/entities`. Today: brands, brand threats, confirmed threats, reports, subscriptions and alert deliveries. |
+| [`migrations/`](migrations/) | SQL migrations (dbmate), one per change. An applied one is never edited. |
 
-SQL solo en archivos `*-store.ts`, siempre con parámetros (`$1`), nunca interpolado. Alias en camelCase.
+SQL only in `*-store.ts` files, always parameterized (`$1`), never interpolated. camelCase aliases.
+
+Status (2026-12-13): stores and migrations exist, but there is no connection or migration runner yet ([#2](https://github.com/proyecto-condor/condor-backend/issues/2)).

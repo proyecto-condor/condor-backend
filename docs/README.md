@@ -1,10 +1,11 @@
-# Documentación de `condor-backend`
+# `condor-backend` documentation
 
-| Documento | Para qué |
+| Document | What for |
 |---|---|
-| [`architecture.md`](architecture.md) | Cómo está organizado el backend y por qué. Empieza aquí. |
-| [`specs/`](specs/) | Qué construimos: la especificación del primer alcance y las que vengan. |
-| [`adr/`](adr/) | Decisiones de arquitectura: qué se decidió, por qué y qué se descartó. |
-| [`runbooks/`](runbooks/) | Cómo operar: revisión humana, apelaciones, rotación de llaves, incidentes. |
+| [`architecture.md`](architecture.md) | How the backend is organized, why, and what is built so far. Start here. |
+| [`specs/`](specs/) | What we build: the first-scope specification and those to come. |
+| [`adr/`](adr/) | Architecture decisions: what was decided, why and what was discarded. |
+| [`runbooks/`](runbooks/) | How to operate: human review and appeals today; key rotation, incidents and backups are planned. |
+| [`to_solve_security.md`](to_solve_security.md) | Open security items found in the code, with evidence and a proposal. |
 
-Regla: un cambio que modifica un concepto actualiza su documento **en el mismo PR**.
+Rule: a change to a concept updates its document **in the same PR**.

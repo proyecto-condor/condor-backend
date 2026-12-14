@@ -1,3 +1,5 @@
 # `tests/flows`
 
-Flujos de punta a punta sobre `docker compose`, con los proveedores en modo falso. Son la red de seguridad antes de cada versión.
+End-to-end flows over `docker compose`, with providers in fake mode. They are the safety net before each release.
+
+**Status (2026-12-13): empty.** Tracked in [#13](https://github.com/proyecto-condor/condor-backend/issues/13); the fixture sites it needs are in [`../fixtures`](../fixtures/).

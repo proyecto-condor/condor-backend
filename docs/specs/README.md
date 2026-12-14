@@ -1,9 +1,9 @@
 # Specs
 
-Qué construimos y cómo sabremos que está terminado. Una spec por alcance o funcionalidad grande, numerada.
+What we build and how we will know it is done. One spec per scope or large feature, numbered.
 
-| Spec | Estado |
+| Spec | Status |
 |---|---|
-| [0001 · Primer alcance](0001-backend-primer-alcance.md) | Borrador |
+| [0001 · First scope](0001-backend-primer-alcance.md) | Draft (written in Spanish). Implementation status per context: [architecture](../architecture.md#status-2026-12-13). |
 
-Cada spec dice: objetivo, fuera de alcance, requisitos con ID (para enlazarlos desde issues y PRs), criterios de aceptación, hitos y preguntas abiertas.
+Each spec states: goal, out of scope, requirements with IDs (to link them from issues and PRs), acceptance criteria, milestones and open questions.

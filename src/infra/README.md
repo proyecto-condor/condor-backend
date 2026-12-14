@@ -1,12 +1,12 @@
 # `src/infra`
 
-El único lugar que habla con el mundo real.
+The only place that talks to the real world.
 
-| Carpeta | Qué va |
-|---|---|
-| [`db/`](db/) | Conexión, migraciones y *stores* (todo el SQL del proyecto). |
-| [`providers/`](providers/) | Un adaptador por servicio externo, con su doble falso para pruebas. |
-| [`events/`](events/) | Outbox y despachador de eventos entre contextos. |
-| [`http/`](http/) | `defineRoute`, sobre de respuesta y traducción de `DomainError` a HTTP. |
+| Folder | What goes here | Status (2026-12-13) |
+|---|---|---|
+| [`db/`](db/) | Connection, migrations and *stores* (all the project's SQL). | Stores and migrations; no connection. |
+| [`providers/`](providers/) | One adapter per external service, with its fake for tests. | RDAP, SMTP, webhooks, Google Safe Browsing, Cloudflare and reachability built; the rest planned. |
+| [`events/`](events/) | Outbox and event dispatcher between contexts. | Not built. |
+| [`http/`](http/) | `defineRoute`, response envelope and `DomainError`-to-HTTP translation. | Not built. |
 
-Un adaptador implementa un puerto y nada más. Si aparece un `if` de negocio aquí, va en `domain/`.
+An adapter implements a port and nothing else. If a business `if` shows up here, it goes in `domain/`.

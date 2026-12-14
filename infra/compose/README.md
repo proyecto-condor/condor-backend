@@ -1,3 +1,3 @@
 # `infra/compose`
 
-`compose.dev.yml` levanta Postgres, la API, los workers y el navegador en local. `compose.prod.yml` es lo que corre en el servidor.
+Planned (not built yet): `compose.dev.yml` starts Postgres, the API, the workers and the browser locally. `compose.prod.yml` is what runs on the server.

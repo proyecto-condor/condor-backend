@@ -1,13 +1,26 @@
 # Arquitectura de `condor-backend`
 
-El backend detecta, analiza, distribuye y denuncia. Es TypeScript sobre Node.js, con PostgreSQL, organizado por **casos de uso** en arquitectura hexagonal ([ADR 0001](adr/0001-casos-de-uso-hexagonales.md)).
+The backend detects, analyzes, distributes and reports. It is TypeScript on Node.js, with PostgreSQL, organized by **use case** in hexagonal architecture ([ADR 0001](adr/0001-casos-de-uso-hexagonales.md)).
 
-## Vista general
+## Status (2026-12-13)
+
+This document describes the target design. What exists on `main`:
+
+| Context | Status |
+|---|---|
+| `brands` | `seed` use case, brand store, `domain/brands` rules (match, lookalike, official domains). Staff cases not built. |
+| `reporting` | `plan`, `send` and `track` use cases with real and fake providers (RDAP, SMTP, Google Safe Browsing, Cloudflare, reachability). Not scheduled yet. |
+| `subscriptions` | `create`, `verify`, `delete`, `notify` and `feed` use cases with SMTP and webhook providers. No HTTP routes, not scheduled yet. |
+| `ingestion`, `analysis`, `threats`, `distribution`, `open-data` | Planned: only folder READMEs. |
+
+Cross-cutting pieces that are **not built yet**: `boot/` (no process starts), `infra/http`, the database connection and migration runner (there are SQL migrations and stores, but nothing connects them), `infra/events` (outbox), `infra/docker|compose|deploy`, `tests/flows` and a CI workflow. Today the contexts talk through direct calls in tests, not through the outbox. `dependency-cruiser` runs through `pnpm lint:deps`.
+
+## Overview
 
 ```mermaid
 flowchart LR
-    subgraph Fuentes
-        CT[CT logs] & NRD[Dominios nuevos] & MF[Feeds de malware] & CM[Comunidad] & SG[Señales de apps]
+    subgraph Sources
+        CT[CT logs] & NRD[New domains] & MF[Malware feeds] & CM[Community] & SG[App signals]
     end
     subgraph Backend["condor-backend"]
         ING[ingestion] -->|candidate.found| AN[analysis]
@@ -17,15 +30,15 @@ flowchart LR
         TH --> OD[open-data]
         AN -->|threat.confirmed| RE[reporting]
     end
-    Fuentes --> ING
-    DI -->|listas firmadas| APPS[Apps Cóndor]
-    APPS -->|señales anónimas| DI
-    RE --> EXT[Marcas · Google · Cloudflare · Registradores · Autoridades]
-    SU --> EMP[Empresas suscritas]
+    Sources --> ING
+    DI -->|signed lists| APPS[Cóndor apps]
+    APPS -->|anonymous signals| DI
+    RE --> EXT[Brands · Google · Cloudflare · Registrars · Authorities]
+    SU --> EMP[Subscribed companies]
     OD --> DATOS[condor-datos]
 ```
 
-## Capas
+## Layers
 
 ```
 src/
@@ -37,41 +50,43 @@ src/
   boot/                   one entry per process
 ```
 
-| Capa | Responsabilidad | Nunca |
+| Layer | Responsibility | Never |
 |---|---|---|
-| `domain` | Responder preguntas del negocio con código puro | Importar IO, base de datos, HTTP o `config` |
-| `app` (use case) | Orquestar: traer datos → preguntar a la regla → guardar → notificar | Decidir reglas; ver `req`/`res`; importar `infra` |
-| `app` (`deps.ts`) | Elegir las implementaciones concretas de los puertos del caso | Tener lógica |
-| `infra` | Hablar con Postgres y proveedores | Tener reglas de negocio; importar `app` |
-| `boot` | Arrancar un proceso con su nombre | Tener lógica |
+| `domain` | Answer business questions with pure code | Import IO, database, HTTP or `config` |
+| `app` (use case) | Orchestrate: fetch data → ask the rule → store → notify | Decide rules; see `req`/`res`; import `infra` |
+| `app` (`deps.ts`) | Pick the concrete implementations of the case's ports | Contain logic |
+| `infra` | Talk to Postgres and providers | Contain business rules; import `app` |
+| `boot` | Start a process with its name | Contain logic |
 
-Las reglas de importación las hace cumplir `dependency-cruiser` en CI.
+Import rules are enforced by `dependency-cruiser` (`pnpm lint:deps`).
 
-## Procesos
+## Processes (planned)
 
-| Proceso | Qué hace |
+| Process | What it does |
 |---|---|
-| `condor-api` | HTTP: endpoints para apps, públicos y de staff. |
-| `condor-worker` | Despacha el outbox y ejecuta los jobs. |
-| `condor-scheduler` | Dispara trabajos periódicos. |
-| `condor-ct-stream` | Conexión permanente a Certificate Transparency. |
-| `browser-sandbox` | Navegador aislado para el analizador (contenedor sin red interna). |
+| `condor-api` | HTTP: endpoints for apps, public and staff. |
+| `condor-worker` | Dispatches the outbox and runs jobs. |
+| `condor-scheduler` | Triggers periodic jobs. |
+| `condor-ct-stream` | Permanent connection to Certificate Transparency. |
+| `browser-sandbox` | Isolated browser for the analyzer (container with no internal network). |
 
-## Flujo de una amenaza
+## Life of a threat (target flow)
 
-1. `ingestion` ve `pagos-acueducto-bogota.com` en un certificado nuevo; `domain/brands/match` dice "posible Acueducto, 0,82". Se guarda el candidato y se emite `candidate.found`.
-2. `analysis/inspect` lo visita en el sandbox y guarda la evidencia. `analysis/classify` concluye `phishing`, confianza 0,93, con explicación.
-3. En el primer alcance, un humano lo confirma en `(review)/decide`. Se emite `threat.confirmed`.
-4. `threats/confirm` lo registra. `distribution/publish-snapshot` firma una lista nueva y las apps la reciben en su próximo delta.
-5. `reporting/plan` decide los destinos (marca, Google, Cloudflare, registrador) y `send` los reporta. `track` vigila hasta que el sitio cae.
-6. `subscriptions/notify` avisa a los suscritos de la marca y `open-data/export` lo publica al día siguiente.
+1. `ingestion` sees `pagos-acueducto-bogota.com` in a new certificate; `domain/brands/match` says "possibly Acueducto, 0.82". The candidate is stored and `candidate.found` is emitted.
+2. `analysis/inspect` visits it in the sandbox and stores the evidence. `analysis/classify` concludes `phishing`, confidence 0.93, with an explanation.
+3. In the first scope a human confirms it in `(review)/decide`. `threat.confirmed` is emitted.
+4. `threats/confirm` records it. `distribution/publish-snapshot` signs a new list and the apps receive it in their next delta.
+5. `reporting/plan` decides the destinations (brand, Google, Cloudflare, registrar) and `send` reports them. `track` watches until the site goes down.
+6. `subscriptions/notify` alerts the brand's subscribers and `open-data/export` publishes it the next day.
 
-## Convenciones
+Steps 1–4 and the export are not built; `reporting` (step 5) and `subscriptions/notify` (step 6) are.
 
-- Rutas `POST /<context>/<case>`, sobre `{ ok, data, error, meta }`.
-- IDs `prefijo_ULID`; `created_at`, `updated_at`, `deleted_at` en toda tabla; fechas UTC.
-- El tiempo entra por `deps.now()`. Nunca `new Date()` en un caso de uso.
-- Errores: `DomainError` tipado, traducido a HTTP en `infra/http`.
-- Cada proceso fija `process.title`.
+## Conventions
 
-Las reglas completas para escribir código están en [`CLAUDE.md`](../CLAUDE.md).
+- Routes `POST /<context>/<case>`, over `{ ok, data, error, meta }`.
+- IDs `prefix_ULID`; `created_at`, `updated_at`, `deleted_at` on every table; UTC dates.
+- Time comes in through `deps.now()`. Never `new Date()` in a use case.
+- Errors: typed `DomainError`, translated to HTTP in `infra/http`.
+- Every process sets `process.title`.
+
+The full rules for writing code are in [`CLAUDE.md`](../CLAUDE.md).

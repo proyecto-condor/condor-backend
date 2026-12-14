@@ -1,8 +1,8 @@
 # `tests`
 
-Las pruebas unitarias y e2e de cada caso viven en su folder (`app/<context>/<case>/tests/`). Aquí va solo lo que cruza contextos:
+Each case's unit and e2e tests live in its folder (`app/<context>/<case>/tests/`). Only what crosses contexts goes here:
 
-| Carpeta | Qué va |
+| Folder | What goes here |
 |---|---|
-| [`flows/`](flows/) | Flujos completos: candidato → amenaza confirmada → lista firmada → denuncia. |
-| [`fixtures/`](fixtures/) | Sitios de phishing **simulados** (HTML estático) y respuestas grabadas de proveedores. Solo dominios reservados (`*.test`, `example.com`). Nunca malware real: solo hashes. |
+| [`flows/`](flows/) | Full flows: candidate → confirmed threat → signed list → report. Not built yet. |
+| [`fixtures/`](fixtures/) | **Simulated** phishing sites (static HTML) and recorded provider responses. Reserved domains only (`*.test`, `example.com`). Never real malware: hashes only. The sites exist; recorded responses do not. |

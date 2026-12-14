@@ -1,5 +1,5 @@
 # `src/lib`
 
-Utilidades puras sin reglas de negocio y sin importar nada del proyecto: `defang(url)`, hashing de dominios, normalización de dominios (punycode), ULID. Cada una con su prueba al lado.
+Pure utilities with no business rules and no imports from the project. Today: `hash-token` (SHA-256 of a token) and `webhook-signature` (HMAC signing and verification of webhooks), each with its test next to it.
 
-No es un cajón de `helpers`: si algo responde una pregunta del negocio, va en `domain/`.
+It is not a `helpers` drawer: if something answers a business question, it goes in `domain/`.
