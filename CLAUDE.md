@@ -8,7 +8,7 @@ Proyecto Cóndor ("un mundo sin fraude") blocks phishing sites and malware downl
 
 ## Non-negotiables
 
-1. **User browsing never leaves the device.** No history, URLs, DNS queries, IPs or device IDs are sent or logged. The only thing that leaves a client is `{ hash, hour }` for a domain that is already listed.
+1. **User browsing never leaves the device, unless the person opts in.** No history, URLs, DNS queries, IPs or device IDs are sent or logged. By default the only thing that leaves a client is `{ hash, hour }` for a domain that is already listed. Only when the person turns it on (off by default, decided by the owner on 2026-12-13), the apps also send rare visited domains (registrable domain only) and links extracted from SMS (never sender or text) to `POST /ingestion/submit-candidates`; the backend never stores the client IP or anything tied to a person ([ADR 0010](docs/adr/0010-opt-in-candidate-intake-from-apps.md)).
 2. **Invisible.** No new screen, setting, notification or permission without an issue that justifies it.
 3. **Scope: phishing and malware only.** Anything else needs an issue first.
 4. **A false positive is the worst bug.** Official brand domains are never blocked; appeals beat any other work.
