@@ -6,7 +6,7 @@ A legitimate owner says their site is blocked. Requirement: TH-3 ([spec](../spec
 
 ## Where they arrive
 
-Today: a [false positive issue](https://github.com/proyecto-condor/condor-datos/issues/new?template=falso-positivo.yml) in `condor-datos` ([ADR 0005](https://github.com/proyecto-condor/condor-datos/blob/main/docs/adr/0005-apelaciones-y-falsos-positivos.md)). The public form (`threats/(appeals)`) is not built yet.
+Today: a [false positive issue](https://github.com/proyecto-condor/condor-datos/issues/new?template=falso-positivo.yml) in `condor-datos` ([ADR 0005](https://github.com/proyecto-condor/condor-datos/blob/main/docs/adr/0005-appeals-and-false-positives.md)). The public form (`threats/(appeals)`) is not built yet.
 
 The issue is public: never ask for passwords or ID documents there.
 

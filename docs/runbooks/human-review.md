@@ -23,7 +23,7 @@ Confirm only with at least one of:
 
 Signals such as a recent registration, a look-alike name or a free certificate are reasons to look, never enough to confirm. A domain missing from `official_domains` proves nothing: the list may be incomplete.
 
-A community report, a news story or an automatic verdict alone keeps the record as not confirmed ([condor-datos ADR 0006](https://github.com/proyecto-condor/condor-datos/blob/main/docs/adr/0006-fuentes-estados-y-fechas.md)).
+A community report, a news story or an automatic verdict alone keeps the record as not confirmed ([condor-datos ADR 0006](https://github.com/proyecto-condor/condor-datos/blob/main/docs/adr/0006-sources-statuses-and-dates.md)).
 
 ## Examples
 
