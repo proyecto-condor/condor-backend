@@ -8,6 +8,11 @@
     "node": ">=22"
   },
   "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/boot/api.ts",
+    "build": "esbuild server=src/boot/api.ts migrate=src/boot/migrate.ts seed-brands=src/boot/seed-brands.ts --bundle --platform=node --format=esm --target=node22 --packages=external --sourcemap --outdir=dist",
+    "start": "node --env-file-if-exists=.env --enable-source-maps dist/server.js",
+    "db:migrate": "tsx --env-file-if-exists=.env src/boot/migrate.ts",
+    "brands:seed": "tsx --env-file-if-exists=.env src/boot/seed-brands.ts",
     "lint": "oxlint src scripts tests",
     "lint:deps": "depcruise src --config .dependency-cruiser.cjs",
     "typecheck": "tsc --noEmit",
@@ -33,5 +38,10 @@
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
   }
 }
