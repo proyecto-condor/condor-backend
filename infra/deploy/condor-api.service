@@ -1,0 +1,21 @@
+[Unit]
+Description=Proyecto Cóndor API (condor-api)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=fosebad
+WorkingDirectory=/var/www/condor/back
+Environment=NODE_ENV=production
+ExecStart=/home/fosebad/.nvm/versions/node/v24.11.1/bin/node --env-file=.env --enable-source-maps dist/server.js
+Restart=always
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=15
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
