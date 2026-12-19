@@ -102,3 +102,11 @@ sudo systemctl restart condor-api && curl -s http://127.0.0.1:4300/health
 ## Not covered yet
 
 Backups and restore of the database, the worker and scheduler processes, and docker images ([#3](https://github.com/proyecto-condor/condor-backend/issues/3)).
+
+## Automatic deploy
+
+`.github/workflows/deploy.yml` deploys `main` to the OVH server every time CI passes on a push to `main`, and can be run by hand (Actions › Deploy › Run workflow).
+
+- GitHub connects over SSH as `fosebad` with a key that can only run `/usr/local/bin/condor-deploy back` (a forced command in `authorized_keys`, no shell, no forwarding). The script pulls `main`, builds and publishes, runs the migrations and the brand seed, restarts `condor-api` (the only command `fosebad` may run with sudo) and fails if `/health` does not answer. One deploy at a time (`flock`).
+- Repo secrets: `DEPLOY_SSH_KEY` (private key), `DEPLOY_KNOWN_HOSTS` (the server's ed25519 host key), `DEPLOY_HOST`, `DEPLOY_USER`.
+- To revoke it, delete the `github-actions-condor-deploy` line from `/home/fosebad/.ssh/authorized_keys` on the server.
