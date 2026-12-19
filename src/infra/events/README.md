@@ -1,6 +1,6 @@
 # `infra/events`
 
-**Status (2026-12-13):** the `outbox` table exists and `ingestion/submit-candidates` writes `candidate.found` to it. The dispatcher is not built yet ([#2](https://github.com/proyecto-condor/condor-backend/issues/2)).
+**Status (2026-12-18):** the `outbox` table exists and `ingestion/submit-candidates`, served by `condor-api`, writes `candidate.found` to it. The dispatcher is not built yet, so those events wait unconsumed ([#2](https://github.com/proyecto-condor/condor-backend/issues/2)).
 
 - The event is stored in the `outbox` table in the same transaction (or the same statement) as the change that causes it: `id` (`evt_ULID`), `type`, `payload`, `attempts`, `next_attempt_at`, `dispatched_at`, `last_error`.
 - The worker dispatches it to subscribers and marks it delivered.

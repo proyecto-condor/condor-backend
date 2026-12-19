@@ -32,15 +32,20 @@
 
 ## Project status
 
-**As of 2026-12-13:** Proyecto Cóndor is in an early build: the open threat data has public releases, while the apps, the site and the desktop client are still under construction and have no releases. `condor-backend` is partly built: the `brands`, `reporting`, `subscriptions` and part of `ingestion` contexts exist as tested use cases with fake providers, but there is no running service yet (no HTTP server, database connection, process entry points or CI workflow).
+**As of 2026-12-18:** Proyecto Cóndor is in an early build: the open threat data has public releases, while the apps, the site and the desktop client are still under construction and have no releases. `condor-backend` is partly built: the `brands`, `reporting`, `subscriptions` and part of `ingestion` contexts exist as tested use cases with fake providers, and the `condor-api` process runs with Postgres, serving `GET /health` and `POST /ingestion/submit-candidates`. There is no worker, scheduler or outbox dispatcher yet.
 
-**Works today** (verified on `main` on 2026-12-13: `pnpm test` passes 232 tests in 35 files; `pnpm typecheck`, `pnpm lint` and `pnpm lint:deps` pass):
+**Works today** (verified on `main` on 2026-12-18: `pnpm test` passes 263 tests in 40 files; `pnpm typecheck`, `pnpm lint`, `pnpm lint:deps` and `pnpm build` pass, also in CI):
+
+- The `condor-api` HTTP server on `node:http` with a `pg` pool, CORS, security headers, `GET /health` and graceful shutdown; request logs never hold IPs, queries or bodies ([`src/boot`](src/boot/), [`infra/http`](src/infra/http/)).
+- `pnpm db:migrate` (dbmate-compatible runner) and `pnpm brands:seed` ([`infra/db`](src/infra/db/)).
+- Deploy files for one Ubuntu server with systemd and nginx at `https://judare.com/condor/api/` ([`infra/deploy`](infra/deploy/)).
+- CI: lint, layer rules, typecheck, tests, build and gitleaks ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 
 - Brand matching: lookalike and typosquatting rules, and a guarantee that official domains are never flagged ([`domain/brands`](src/domain/brands/), [`app/brands`](src/app/brands/)).
 - A seed of 66 brands (43 Colombia, 23 Ecuador; 44 with sourced official domains), generated from `condor-datos` with `pnpm brands:sync` ([`config/brands`](config/brands/)).
 - Abuse reporting use cases `plan`, `send` and `track`, with RDAP, SMTP, Google Safe Browsing, Cloudflare and reachability providers, each with a fake ([`app/reporting`](src/app/reporting/)).
 - Brand subscriptions: `create`, `verify`, `delete`, `notify` and a public per-brand `feed`, with signed webhooks ([`app/subscriptions`](src/app/subscriptions/)).
-- Opt-in candidate intake from the apps: `submit-candidates` validates SMS links and rare domains, never stores official brand domains, and queues `candidate.found` in the outbox ([`app/ingestion`](src/app/ingestion/), [ADR 0010](docs/adr/0010-opt-in-candidate-intake-from-apps.md)). Its route is defined but no server mounts it yet.
+- Opt-in candidate intake from the apps: `submit-candidates` validates SMS links and rare domains, never stores official brand domains, and queues `candidate.found` in the outbox ([`app/ingestion`](src/app/ingestion/), [ADR 0010](docs/adr/0010-opt-in-candidate-intake-from-apps.md)). Served at `POST /ingestion/submit-candidates`.
 - Simulated phishing fixture sites on reserved `.test` domains ([`tests/fixtures`](tests/fixtures/)).
 - Runbooks for [human review](docs/runbooks/human-review.md) and [appeals](docs/runbooks/appeals.md).
 - Layer rules enforced by `dependency-cruiser` ([`.dependency-cruiser.cjs`](.dependency-cruiser.cjs)).
@@ -50,7 +55,7 @@
 - [#10 `reporting`](https://github.com/proyecto-condor/condor-backend/issues/10), [#11 `subscriptions`](https://github.com/proyecto-condor/condor-backend/issues/11), [#4 `brands`](https://github.com/proyecto-condor/condor-backend/issues/4) and [#5 brand seed](https://github.com/proyecto-condor/condor-backend/issues/5): use cases merged; HTTP routes, scheduling, staff cases and the real wiring are still pending.
 - [#13 end-to-end tests](https://github.com/proyecto-condor/condor-backend/issues/13): the fixture sites are merged; `tests/flows` is still empty.
 - [#6 `ingestion`](https://github.com/proyecto-condor/condor-backend/issues/6): opt-in app intake merged; CT logs, new domains, malware feeds and community reports are still pending.
-- [#2 skeleton](https://github.com/proyecto-condor/condor-backend/issues/2): `defineRoute`, the envelope and the `outbox` table exist; boot, the HTTP server, the database connection and the outbox dispatcher are not built yet; there is no CI workflow in this repo.
+- [#2 skeleton](https://github.com/proyecto-condor/condor-backend/issues/2): config, HTTP server, database, migrations, `condor-api` and CI are built; the outbox dispatcher, `condor-worker` and `condor-scheduler` are not.
 - Open [security items](docs/to_solve_security.md) and [ADR 0009](docs/adr/0009-send-email-with-resend.md) (Resend for email, proposed).
 
 **Not started / next:**
@@ -61,22 +66,27 @@
 - [#12 `open-data`](https://github.com/proyecto-condor/condor-backend/issues/12) (daily export to `condor-datos`).
 - [#3 infrastructure](https://github.com/proyecto-condor/condor-backend/issues/3) (docker compose, isolated sandbox, backups).
 
-**Try it today:** the backend is not runnable as a service yet. You can run its checks:
+**Try it today:** run the checks, or the API against a local Postgres:
 
 ```sh
 pnpm install
-pnpm test        # unit tests, all providers fake
+pnpm test        # unit tests, all providers fake; migrations run on in-memory PGlite
 pnpm typecheck
 pnpm lint && pnpm lint:deps
 pnpm brands:sync # needs a checkout of condor-datos next to this repo
+
+cp .env.example .env   # set DATABASE_URL to a local Postgres 16+
+pnpm db:migrate && pnpm brands:seed
+pnpm dev               # condor-api on http://127.0.0.1:4300
+curl -s http://127.0.0.1:4300/health
 ```
 
-Requires Node 22 or newer and pnpm.
+Production: `pnpm build && pnpm start` (`dist/server.js`); see [`infra/deploy`](infra/deploy/). Requires Node 22 or newer and pnpm.
 
 | Repo | Status as of 2026-12-13 |
 |---|---|
 | [`condor-datos`](https://github.com/proyecto-condor/condor-datos) | Released: [v0.2.0](https://github.com/proyecto-condor/condor-datos/releases/tag/v0.2.0) lists 368 phishing sites in Colombia and Ecuador. No open issues. |
-| [`condor-backend`](https://github.com/proyecto-condor/condor-backend) | This repo: use cases and tests for brands, reporting, subscriptions and opt-in candidate intake; no running service or release. |
+| [`condor-backend`](https://github.com/proyecto-condor/condor-backend) | This repo: use cases and tests for brands, reporting, subscriptions and opt-in candidate intake; the `condor-api` process runs (health and candidate intake); no release. |
 | [`condor-apps`](https://github.com/proyecto-condor/condor-apps) | Rust workspace with domain matching, DNS query parsing and a block-signal engine, with Rust CI; Android and iOS apps are open issues ([#5](https://github.com/proyecto-condor/condor-apps/issues/5), [#8](https://github.com/proyecto-condor/condor-apps/issues/8)). No release. |
 | [`condor-web`](https://github.com/proyecto-condor/condor-web) | Site under construction: guides, security headers and a downloads page merged; search, report and company pages are open issues. No release. |
 | [`condor-desktop`](https://github.com/proyecto-condor/condor-desktop) | Early: only the initial docs are merged; resolver, service, block page and installer are open issues ([#2](https://github.com/proyecto-condor/condor-desktop/issues/2) to [#5](https://github.com/proyecto-condor/condor-desktop/issues/5)). No release. |

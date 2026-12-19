@@ -6,7 +6,7 @@ Finds domains and URLs that *could* be fraud, as early as possible, and register
 
 | Case | Trigger | Status | What it does |
 |---|---|---|---|
-| [`submit-candidates`](submit-candidates/) | public | Implemented, no server mounts it yet | Receives SMS links and rare domains from apps whose person opted in ([ADR 0010](../../../docs/adr/0010-opt-in-candidate-intake-from-apps.md)). |
+| [`submit-candidates`](submit-candidates/) | public | Served by `condor-api` at `POST /ingestion/submit-candidates` | Receives SMS links and rare domains from apps whose person opted in ([ADR 0010](../../../docs/adr/0010-opt-in-candidate-intake-from-apps.md)). |
 | `(sources)/ct-log` | job | Planned | Processes the Certificate Transparency stream. |
 | `(sources)/nrd` | job | Planned | Processes the daily list of newly registered domains. |
 | `(sources)/malware-feed` | job | Planned | Takes URLs from public feeds relevant to CO/EC. |

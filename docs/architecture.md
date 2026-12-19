@@ -1,8 +1,8 @@
-# Arquitectura de `condor-backend`
+# `condor-backend` architecture
 
 The backend detects, analyzes, distributes and reports. It is TypeScript on Node.js, with PostgreSQL, organized by **use case** in hexagonal architecture ([ADR 0001](adr/0001-hexagonal-use-cases.md)).
 
-## Status (2026-12-13)
+## Status (2026-12-18)
 
 This document describes the target design. What exists on `main`:
 
@@ -14,7 +14,11 @@ This document describes the target design. What exists on `main`:
 | `ingestion` | `submit-candidates`: opt-in intake of SMS links and rare domains from the apps, into the `candidates` table with a `candidate.found` outbox event ([ADR 0010](adr/0010-opt-in-candidate-intake-from-apps.md)). CT, NRD, feeds and community not built. |
 | `analysis`, `threats`, `distribution`, `open-data` | Planned: only folder READMEs. |
 
-Cross-cutting pieces: `infra/http` has `defineRoute` and `handleRoute` (envelope and error mapping) but no server; `infra/events` has the `outbox` table but no dispatcher. **Not built yet**: `boot/` (no process starts), the HTTP server, the database connection and migration runner (there are SQL migrations and stores, but nothing connects them), the outbox dispatcher, `infra/docker|compose|deploy`, `tests/flows` and a CI workflow. Today the contexts talk through direct calls in tests, not through the outbox. `dependency-cruiser` runs through `pnpm lint:deps`.
+Cross-cutting pieces:
+
+- **Runs:** `condor-api` ([`boot/api.ts`](../src/boot/api.ts)) serves `GET /health` and `POST /ingestion/submit-candidates` on `node:http` ([`infra/http`](../src/infra/http/)), with a `pg` pool ([`infra/db/pool.ts`](../src/infra/db/pool.ts)). `condor-migrate` applies the dbmate migrations and `condor-seed-brands` loads `config/brands`. `pnpm build` bundles them with esbuild into `dist/`. CI runs lint, layer rules, typecheck, tests, build and gitleaks.
+- **Deploy:** one Ubuntu server, systemd and nginx at `https://judare.com/condor/api/` ([`infra/deploy`](../infra/deploy/)). nginx strips the prefix, so routes stay `/<context>/<case>`.
+- **Not built yet:** the outbox dispatcher, `condor-worker`, `condor-scheduler` and `condor-ct-stream` (the `candidate.found` events queue up with no consumer), staff and job auth, HTTP routes for the other contexts, `infra/docker|compose`, backups and `tests/flows`. Today the contexts talk through direct calls in tests, not through the outbox.
 
 ## Overview
 
@@ -61,15 +65,16 @@ src/
 
 Import rules are enforced by `dependency-cruiser` (`pnpm lint:deps`).
 
-## Processes (planned)
+## Processes
 
 | Process | What it does |
 |---|---|
-| `condor-api` | HTTP: endpoints for apps, public and staff. |
-| `condor-worker` | Dispatches the outbox and runs jobs. |
-| `condor-scheduler` | Triggers periodic jobs. |
-| `condor-ct-stream` | Permanent connection to Certificate Transparency. |
-| `browser-sandbox` | Isolated browser for the analyzer (container with no internal network). |
+| `condor-api` | HTTP: endpoints for apps, public and staff. **Built** (public routes only). |
+| `condor-migrate`, `condor-seed-brands` | One-shot: apply migrations, load the brand seed. **Built.** |
+| `condor-worker` | Dispatches the outbox and runs jobs. Planned. |
+| `condor-scheduler` | Triggers periodic jobs. Planned. |
+| `condor-ct-stream` | Permanent connection to Certificate Transparency. Planned. |
+| `browser-sandbox` | Isolated browser for the analyzer (container with no internal network). Planned. |
 
 ## Life of a threat (target flow)
 
@@ -84,7 +89,7 @@ Steps 1–4 and the export are not built; `reporting` (step 5) and `subscription
 
 ## Conventions
 
-- Routes `POST /<context>/<case>`, over `{ ok, data, error, meta }`.
+- Routes `POST /<context>/<case>`, over `{ ok, data, error, meta }`, listed in `src/boot/routes.ts` (a test keeps it equal to the `route.ts` folders). `GET /health` is the only other path.
 - IDs `prefix_ULID`; `created_at`, `updated_at`, `deleted_at` on every table; UTC dates.
 - Time comes in through `deps.now()`. Never `new Date()` in a use case.
 - Errors: typed `DomainError`, translated to HTTP in `infra/http`.

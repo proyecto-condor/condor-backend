@@ -9,4 +9,8 @@ PostgreSQL without an ORM.
 
 SQL only in `*-store.ts` files, always parameterized (`$1`), never interpolated. camelCase aliases.
 
-Status (2026-12-13): stores and migrations exist, but there is no connection or migration runner yet ([#2](https://github.com/proyecto-condor/condor-backend/issues/2)).
+| File | What it is |
+|---|---|
+| `pool.ts` | `createDatabase(url)`: a `pg` pool exposed as the stores' `Queryable`, a `ping` for `/health` and a dedicated connection for migrations. |
+| `migrate.ts` | The migration runner (`pnpm db:migrate`, `dist/migrate.js`). |
+| `pglite.ts` | In-memory Postgres ([PGlite](https://pglite.dev)) for tests: migrations and stores run their real SQL without a server. Never used in production. |
